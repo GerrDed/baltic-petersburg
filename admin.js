@@ -31,11 +31,38 @@
 
   function renderList() {
     list.innerHTML = '';
+    const query = document.getElementById('filterSearch').value.trim().toLocaleLowerCase('ru');
+    const category = document.getElementById('filterCategory').value;
+    const type = document.getElementById('filterType').value;
+    const fromValue = document.getElementById('filterYearFrom').value;
+    const toValue = document.getElementById('filterYearTo').value;
+    const yearFrom = fromValue === '' ? null : Number(fromValue);
+    const yearTo = toValue === '' ? null : Number(toValue);
+
+    const filtered = objects.filter(item => {
+      const searchable = (String(item.name || '') + ' ' + String(item.id || '')).toLocaleLowerCase('ru');
+      if (query && !searchable.includes(query)) return false;
+      if (category && item.category !== category) return false;
+      if (type && item.type !== type) return false;
+      if (yearFrom !== null && Number(item.year_end) < yearFrom) return false;
+      if (yearTo !== null && Number(item.year_start) > yearTo) return false;
+      return true;
+    });
+
+    document.getElementById('filterSummary').textContent =
+      filtered.length === objects.length
+        ? 'Показано: ' + filtered.length
+        : 'Найдено: ' + filtered.length + ' из ' + objects.length;
+
     if (!objects.length) {
       list.innerHTML = '<p class="muted">Пока нет объектов. Создай первую запись или импортируй JSON.</p>';
       return;
     }
-    objects.forEach(item => {
+    if (!filtered.length) {
+      list.innerHTML = '<p class="muted">По заданным условиям ничего не найдено.</p>';
+      return;
+    }
+    filtered.forEach(item => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'object-item' + (item.id === selectedId ? ' active' : '');
@@ -120,6 +147,20 @@
     objects = objects.filter(x => x.id !== selectedId);
     clearForm();
     setMessage('Объект удалён из текущей сессии. Экспортируй JSON, чтобы сохранить результат.');
+  });
+
+  ['filterSearch', 'filterCategory', 'filterType', 'filterYearFrom', 'filterYearTo'].forEach(id => {
+    const control = document.getElementById(id);
+    control.addEventListener('input', renderList);
+    control.addEventListener('change', renderList);
+  });
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    document.getElementById('filterSearch').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterType').value = '';
+    document.getElementById('filterYearFrom').value = '';
+    document.getElementById('filterYearTo').value = '';
+    renderList();
   });
 
   document.getElementById('newObject').addEventListener('click', clearForm);
