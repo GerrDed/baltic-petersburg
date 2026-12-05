@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Привязка исторической карты — Балтийский Петербург</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css">
+<style>
+:root{font-family:Arial,sans-serif;color:#202b36;background:#f4f6f8}*{box-sizing:border-box}
+body{margin:0}.top{padding:18px 22px;background:#172b3b;color:white}.top h1{font-size:21px;margin:0 0 6px}.top p{margin:0;color:#d4e0e8;font-size:13px}
+main{padding:16px;max-width:1500px;margin:auto}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button{border:0;border-radius:6px;padding:10px 13px;background:#245b79;color:white;cursor:pointer;font-weight:600}button.secondary{background:#e2e8ed;color:#263746}button:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:13px;color:#405261;margin-left:auto}.workspace{display:grid;grid-template-columns:minmax(280px,38%) minmax(400px,1fr);gap:14px;align-items:stretch}
+.panel{background:white;border:1px solid #d6dee5;border-radius:9px;overflow:hidden;min-width:0}.panel h2{font-size:15px;margin:0;padding:12px 14px;border-bottom:1px solid #e3e8ec}
+.image-wrap{position:relative;overflow:auto;max-height:72vh;background:#e8e4d8;text-align:center;padding:8px}.image-wrap img{display:block;max-width:100%;height:auto;margin:auto;cursor:crosshair}.pin{position:absolute;width:18px;height:18px;border:2px solid white;border-radius:50%;background:#d94b3f;transform:translate(-50%,-50%);box-shadow:0 1px 5px #333;pointer-events:none;color:white;font-size:10px;line-height:14px;text-align:center}
+#map{height:72vh;min-height:480px}.help{font-size:12px;color:#60717e;padding:10px 13px;line-height:1.45}.points{margin-top:14px;background:white;border:1px solid #d6dee5;border-radius:9px;padding:12px}.points h3{margin:0 0 8px;font-size:14px}.point-list{font-size:12px;color:#52616d;display:flex;gap:8px;flex-wrap:wrap}.point-chip{background:#edf2f5;border-radius:5px;padding:5px 8px}
+input[type=file]{max-width:240px}.note{font-size:12px;color:#7a5a22;background:#fff7e6;border:1px solid #f0dfb8;padding:10px 12px;border-radius:7px;margin:0 0 12px}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}#map{height:55vh;min-height:380px}.image-wrap{max-height:55vh}.status{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Привязка исторической карты</h1><p>Балтийский Петербург · план А. Ильина, 1868 год</p></header>
+<main>
+<div class="note"><b>Как работать:</b> нажми на узнаваемую точку на историческом плане, затем на то же место на современной карте. Повтори минимум 3 раза (лучше 6–10 точек по всей площади). По парам точек рассчитывается аффинная привязка с учётом сдвига, масштаба, поворота и перекоса.</div>
+<div class="toolbar">
+<button id="undo" class="secondary" disabled>Отменить точку</button>
+<button id="reset" class="secondary">Сбросить привязку</button>
+<button id="export" disabled>Скачать привязку JSON</button>
+<label class="secondary" style="padding:9px 11px;border-radius:6px;font-size:13px">Загрузить JSON <input id="import" type="file" accept=".json,application/json" hidden></label>
+<span class="status" id="status">Загружаю исходный план…</span>
+</div>
+<div class="workspace">
+<section class="panel"><h2>1. Исторический план — выбери точку</h2><div class="image-wrap" id="imageWrap"><img id="historicImage" alt="План Санкт-Петербурга 1868 года"></div><div class="help">Выбирай устойчивые ориентиры, сохранившиеся до наших дней: крепости, мосты, крупные перекрёстки, характерные изгибы набережных. Избегай берегов, которые могли измениться.</div></section>
+<section class="panel"><h2>2. Современная карта — укажи ту же точку</h2><div id="map"></div><div class="help">После выбора точки на историческом плане щёлкни соответствующее место здесь. Можно увеличивать карту колёсиком и перемещать её мышью.</div></section>
+</div>
+<section class="points"><h3>Контрольные точки (<span id="count">0</span>)</h3><div class="point-list" id="pointList">Пока нет точек. Начни с исторического плана.</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script>
+<script>
+(async function(){
+const $=id=>document.getElementById(id);
+const image=$('historicImage'), wrap=$('imageWrap'), status=$('status');
+let imageReady=false, pending=null, pairs=[], affine=null;
+const projection='EPSG:3857';
+const project=(lon,lat)=>ol.proj.fromLonLat([lon,lat]);
+const initial=[30.20,59.86,30.48,60.02].map((v,i)=>v);
+const sw=project(initial[0],initial[1]), ne=project(initial[2],initial[3]);
+const map=new ol.Map({target:'map',layers:[new ol.layer.Tile({source:new ol.source.OSM()})],view:new ol.View({center:project(30.315,59.94),zoom:11})});
+let historicLayer;
+function solve3(A,b){
+ const m=A.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[p][c]))p=r;
+ if(Math.abs(m[p][c])<1e-12)throw Error('Недостаточно независимых точек');[m[c],m[p]]=[m[p],m[c]];
+ const d=m[c][c];for(let j=c;j<4;j++)m[c][j]/=d;
+ for(let r=0;r<3;r++)if(r!==c){const f=m[r][c];for(let j=c;j<4;j++)m[r][j]-=f*m[c][j];}}
+ return m.map(r=>r[3]);
+}
+function fit(){
+ if(pairs.length<3){affine=null;return}
+ const A=pairs.map(p=>[p.u,p.v,1]), xs=pairs.map(p=>p.x), ys=pairs.map(p=>p.y);
+ const ata=[[0,0,0],[0,0,0],[0,0,0]], atx=[0,0,0],aty=[0,0,0];
+ for(let i=0;i<A.length;i++)for(let r=0;r<3;r++){atx[r]+=A[i][r]*xs[i];aty[r]+=A[i][r]*ys[i];for(let c=0;c<3;c++)ata[r][c]+=A[i][r]*A[i][c];}
+ const xx=solve3(ata,atx), yy=solve3(ata,aty);
+ affine={a:xx[0],b:xx[1],c:xx[2],d:yy[0],e:yy[1],f:yy[2]};
+}
+function renderSource(){
+ if(!imageReady)return;
+ const source=new ol.source.ImageCanvas({projection, ratio:1, canvasFunction:(extent,resolution,pixelRatio,size)=>{
+  const canvas=document.createElement('canvas');canvas.width=Math.round(size[0]*pixelRatio);canvas.height=Math.round(size[1]*pixelRatio);
+  const ctx=canvas.getContext('2d');ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  let t=affine;
+  if(!t){const w=image.naturalWidth,h=image.naturalHeight;t={a:(ne[0]-sw[0])/w,b:0,c:sw[0],d:0,e:-(ne[1]-sw[1])/h,f:ne[1]};}
+  const k=resolution*pixelRatio;
+  const a=t.a/k,b=t.b/k,c=(t.c-extent[0])/k;
+  const d=-t.d/k,e=-t.e/k,f=(extent[3]-t.f)/k;
+  ctx.setTransform(a,d,b,e,c,f);ctx.drawImage(image,0,0);
+  return canvas;
+ }});
+ if(historicLayer)map.removeLayer(historicLayer);
+ historicLayer=new ol.layer.Image({source,opacity:.58});map.addLayer(historicLayer);
+}
+function marker(u,v,n){const el=document.createElement('div');el.className='pin';el.textContent=n;
+ const rect=image.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+ const sx=rect.width/image.naturalWidth, sy=rect.height/image.naturalHeight;
+ el.style.left=(image.offsetLeft+u*sx)+'px';el.style.top=(image.offsetTop+v*sy)+'px';wrap.appendChild(el);}
+function redrawPins(){wrap.querySelectorAll('.pin').forEach(x=>x.remove());pairs.forEach((p,i)=>marker(p.u,p.v,i+1));if(pending)marker(pending.u,pending.v,pairs.length+1);}
+function update(){
+ $('count').textContent=pairs.length;$('undo').disabled=!pairs.length&&!pending;$('export').disabled=pairs.length<3;
+ $('pointList').innerHTML=pairs.length?pairs.map((p,i)=>'<span class="point-chip">'+(i+1)+'. пиксель '+Math.round(p.u)+', '+Math.round(p.v)+' → '+p.lon.toFixed(5)+', '+p.lat.toFixed(5)+'</span>').join(''):'Пока нет точек. Начни с исторического плана.';
+ status.textContent=pairs.length<3?'Нужно ещё '+(3-pairs.length)+' контрольных точки':('Привязка рассчитана по '+pairs.length+' точкам');
+ renderSource();redrawPins();
+}
+wrap.addEventListener('click',e=>{
+ if(!imageReady||e.target!==image)return;
+ const r=image.getBoundingClientRect();const u=(e.clientX-r.left)*image.naturalWidth/r.width;const v=(e.clientY-r.top)*image.naturalHeight/r.height;
+ pending={u,v};redrawPins();status.textContent='Теперь выбери ту же точку на современной карте';
+});
+map.on('singleclick',e=>{
+ if(!pending){status.textContent='Сначала выбери точку на историческом плане';return}
+ const c=ol.proj.toLonLat(e.coordinate);pairs.push({...pending,x:e.coordinate[0],y:e.coordinate[1],lon:c[0],lat:c[1]});pending=null;
+ try{fit();update();}catch(err){pairs.pop();status.textContent=err.message;}
+});
+$('undo').onclick=()=>{if(pending)pending=null;else pairs.pop();fit();update();};
+$('reset').onclick=()=>{pairs=[];pending=null;affine=null;update();};
+$('export').onclick=()=>{
+ const data={title:'План Санкт-Петербурга А. Ильина, 1868',source:'Retromap: карта 1868 года; контрольные точки уточняются в редакторе',image_size:[image.naturalWidth,image.naturalHeight],projection:'EPSG:3857',transform:affine,control_points:pairs.map(p=>({image_pixel:[p.u,p.v],lonlat:[p.lon,p.lat],projected:[p.x,p.y]})),method:'least-squares affine transform'};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='petersburg-1868-georeference.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());pairs=d.control_points.map(p=>({u:p.image_pixel[0],v:p.image_pixel[1],lonlat:p.lonlat,lon:p.lonlat[0],lat:p.lonlat[1],x:p.projected[0],y:p.projected[1]}));fit();update();}catch(err){status.textContent='Не удалось прочитать файл привязки: '+err.message;}};
+try{
+ const response=await fetch('./index.html');if(!response.ok)throw Error('Не удалось прочитать index.html');
+ const html=await response.text();const match=html.match(/url:\s*'data:image\/jpeg;base64,([^']+)'/);if(!match)throw Error('В index.html не найден встроенный план');
+ image.onload=()=>{imageReady=true;renderSource();update();};image.src='data:image/jpeg;base64,'+match[1];
+}catch(err){status.textContent=err.message+' — открой страницу через локальный HTTP-сервер из папки проекта.';}
+})();
+</script>
+</body></html>
