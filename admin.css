@@ -9,6 +9,14 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-
 h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px;margin:6px 0 12px}.small{font-size:11px;line-height:1.5;color:var(--muted)}
 button{border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);padding:9px 12px;font:inherit;font-size:12px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.danger{color:var(--danger);border-color:#e4c5c2}
+.filters{padding:12px;background:#f7f9f9;border:1px solid var(--line);border-radius:4px;margin:12px 0}
+.filters label{font-size:11px;gap:5px;min-width:0}
+.filters input,.filters select{font-size:12px;padding:8px}
+.filter-search{display:flex;margin-bottom:10px}
+.filter-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:9px}
+.filter-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.filter-footer .muted{margin:0}
+.filter-footer button{font-size:10px;padding:6px 8px}
 .object-list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 270px);overflow:auto;margin:12px 0}
 .object-item{display:block;width:100%;text-align:left;padding:10px;border:1px solid var(--line);border-radius:4px;background:#fff}
 .object-item.active{border-color:var(--accent);background:#f0f6f8}.object-item strong{display:block;font-size:12px}.object-item span{display:block;color:var(--muted);font-size:10px;margin-top:4px}
