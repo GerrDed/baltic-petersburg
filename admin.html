@@ -22,6 +22,41 @@
         <button id="newObject" class="primary">＋ Новый объект</button>
       </div>
       <p class="muted" id="loadStatus">Загрузка данных…</p>
+      <div class="filters" aria-label="Фильтры объектов">
+        <label class="filter-search">Поиск по названию или ID
+          <input id="filterSearch" type="search" placeholder="Например, организация или demo-001">
+        </label>
+        <div class="filter-row">
+          <label>Тематический слой
+            <select id="filterCategory">
+              <option value="">Все слои</option>
+              <option value="economic">Экономика</option>
+              <option value="cultural">Культура</option>
+              <option value="military">Военная история</option>
+            </select>
+          </label>
+          <label>Тип объекта
+            <select id="filterType">
+              <option value="">Все типы</option>
+              <option value="person">Персоналии</option>
+              <option value="event">События</option>
+              <option value="organization">Организации</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-row">
+          <label>Год от
+            <input id="filterYearFrom" type="number" min="1" max="2100" placeholder="Например, 1850">
+          </label>
+          <label>Год до
+            <input id="filterYearTo" type="number" min="1" max="2100" placeholder="Например, 1917">
+          </label>
+        </div>
+        <div class="filter-footer">
+          <span id="filterSummary" class="muted" aria-live="polite"></span>
+          <button type="button" id="clearFilters">Сбросить фильтры</button>
+        </div>
+      </div>
       <div id="objectList" class="object-list"></div>
       <div class="file-actions">
         <button id="importButton">Импорт JSON</button>
