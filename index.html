@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Балтийский Петербург — прототип 0.03</title>
+  <title>Балтийский Петербург — прототип 0.04</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css">
   <style>
 * { box-sizing: border-box; }
@@ -12,6 +12,18 @@ body { margin:0; color:var(--ink); background:var(--paper); font-family:Inter,-a
 .topbar { height:76px; padding:13px 22px; background:#202f39; color:white; display:flex; align-items:center; justify-content:space-between; }
 .topbar h1 { margin:0; font-size:21px; font-weight:650; letter-spacing:.01em; }
 .topbar p { margin:4px 0 0; color:#c3d0d5; font-size:12px; }
+.top-actions { display:flex; align-items:center; gap:12px; }
+.about-button { border:1px solid #718791; background:transparent; color:#fff; padding:8px 12px; border-radius:4px; cursor:pointer; font:inherit; font-size:12px; }
+.about-button:hover { background:#344b58; }
+.about-dialog { position:fixed; z-index:20; inset:0; display:none; align-items:center; justify-content:center; padding:20px; background:#14232dcc; }
+.about-dialog.open { display:flex; }
+.about-panel { width:min(620px,100%); max-height:85vh; overflow:auto; background:#fff; border-radius:6px; padding:24px; box-shadow:0 18px 60px #0005; }
+.about-head { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.about-head h2 { font-size:20px; margin:0; }
+.about-close { border:0; background:#edf2f3; color:#263943; padding:7px 10px; border-radius:4px; cursor:pointer; }
+.about-panel p,.about-panel li { font-size:13px; line-height:1.6; }
+.about-panel h3 { margin:20px 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+.country-future { color:#9aa3a8; }
 .status { border:1px solid #718791; color:#d9e3e7; padding:6px 9px; border-radius:4px; font-size:10px; letter-spacing:.08em; }
 .layout { display:grid; grid-template-columns:245px minmax(380px,1fr) 300px; height:calc(100vh - 76px); min-height:570px; }
 .sidebar,.detail { background:var(--panel); overflow-y:auto; padding:17px 16px; }
@@ -63,10 +75,24 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
   <header class="topbar">
     <div>
       <h1>Балтийский Петербург</h1>
-      <p>Интерактивный исторический атлас · прототип 0.03 · OpenLayers</p>
+      <p>Интерактивный исторический атлас · прототип 0.04 · OpenLayers</p>
     </div>
-    <div class="status">ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ</div>
+    <div class="top-actions"><button class="about-button" id="aboutOpen" type="button">О проекте</button><div class="status">ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ</div></div>
   </header>
+
+  <section class="about-dialog" id="aboutDialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="about-panel">
+      <div class="about-head"><h2 id="aboutTitle">О проекте</h2><button class="about-close" id="aboutClose" type="button" aria-label="Закрыть">Закрыть ✕</button></div>
+      <p><strong>«Балтийский Петербург»</strong> — интерактивный исторический атлас, посвящённый связям Петербурга с Балтийским регионом. Проект собирает на одной карте людей, события и организации, связанные с историей Эстонии, Финляндии, Швеции и Латвии.</p>
+      <h3>Как пользоваться атласом</h3>
+      <ul><li>Выбери страну или регион. Сейчас доступна Эстония; остальные направления обозначены как будущие этапы.</li><li>Включай тематические слои: экономический, культурный и военный.</li><li>Фильтруй объекты по типу и перемещайся по хронологии.</li><li>Выбирай маркер или запись в списке, чтобы открыть карточку объекта.</li><li>Исторический план 1868 года можно включать и настраивать его прозрачность. Сейчас его положение условное, без точной геопривязки.</li></ul>
+      <h3>Источники и методика</h3>
+      <p>Карточки атласа должны сопровождаться ссылками на архивные документы, публикации источников и научную литературу. Демонстрационные записи в этой версии служат только для проверки интерфейса и не являются подтверждёнными историческими сведениями.</p>
+      <h3>Статус проекта</h3>
+      <p>Технический прототип. Сейчас разрабатывается направление «Эстония»; структура готовится к последующему расширению на другие страны и регионы Балтики.</p>
+      <p class="hint">Историческая подложка: «План С.-Петербурга», картографическое заведение А. Ильина, 1868. Современная карта: © OpenStreetMap contributors.</p>
+    </div>
+  </section>
 
   <main class="layout">
     <aside class="sidebar">
@@ -124,7 +150,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
         <div id="resultCount" class="count">Загрузка…</div>
         <div id="objectList" class="object-list"></div>
       </section>
-      <footer>Версия 0.03 · Технический прототип на OpenLayers · Карта: «План С.-Петербурга», А. Ильин, 1868</footer>
+      <footer>Версия 0.04 · Технический прототип на OpenLayers · Карта: «План С.-Петербурга», А. Ильин, 1868</footer>
     </aside>
 
     <section class="map-area">
@@ -278,73 +304,27 @@ historicOpacity.addEventListener('input', () => {
   historicLayer.setOpacity(value / 100);
 });
 
-// Демо-данные встроены напрямую, работает без fetch и без локального сервера
-const DEMO_DATA = {
-  "notice": "Демонстрационные записи для проверки интерфейса. Это не подтверждённые исторические сведения и не готовый контент для публикации. Замените примеры проверенными объектами и источниками.",
-  "objects": [
-    {
-      "id": "demo-001",
-      "name": "Демонстрационный объект: эстонская организация",
-      "country": "Estonia",
-      "category": "economic",
-      "type": "organization",
-      "year_start": 1880,
-      "year_end": 1917,
-      "coordinates": [
-        59.9386,
-        30.3141
-      ],
-      "description": "Тестовая запись, созданная исключительно для проверки фильтров, маркера и карточки. Здесь будет историческое описание организации, её деятельности и связей с Эстонией.",
-      "sources": [
-        "Добавить архивную ссылку или библиографическое описание"
-      ],
-      "images": []
-    },
-    {
-      "id": "demo-002",
-      "name": "Демонстрационная персоналия",
-      "country": "Estonia",
-      "category": "cultural",
-      "type": "person",
-      "year_start": 1860,
-      "year_end": 1920,
-      "coordinates": [
-        59.9343,
-        30.3351
-      ],
-      "description": "Тестовая биографическая карточка. В рабочей версии здесь будут проверенные биографические сведения, даты, деятельность в Петербурге и документированные связи с эстонской средой.",
-      "sources": [
-        "Добавить биографический источник"
-      ],
-      "images": []
-    },
-    {
-      "id": "demo-003",
-      "name": "Демонстрационное событие",
-      "country": "Estonia",
-      "category": "military",
-      "type": "event",
-      "year_start": 1905,
-      "year_end": 1905,
-      "coordinates": [
-        59.95,
-        30.29
-      ],
-      "description": "Тестовое событие с датой. Координаты условные и нужны только для проверки отображения события на карте.",
-      "sources": [
-        "Добавить первичный источник и научную литературу"
-      ],
-      "images": []
-    }
-  ]
-};
-
-function start() {
-  allObjects = DEMO_DATA.objects || [];
-  render();
+// Единый источник данных — локальный JSON-файл
+async function start() {
+  try {
+    const response = await fetch('./data/objects.json');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    allObjects = data.objects || [];
+    render();
+  } catch (error) {
+    console.error('Не удалось загрузить data/objects.json:', error);
+    resultCount.textContent = 'Не удалось загрузить данные';
+    objectList.innerHTML = '<p class="hint">Запусти проект через локальный сервер (например, py -m http.server 8000), затем обнови страницу.</p>';
+  }
 }
 
 document.querySelectorAll('.category, .type').forEach(el => el.addEventListener('change', render));
+const aboutDialog = document.getElementById('aboutDialog');
+document.getElementById('aboutOpen').addEventListener('click', () => aboutDialog.classList.add('open'));
+document.getElementById('aboutClose').addEventListener('click', () => aboutDialog.classList.remove('open'));
+aboutDialog.addEventListener('click', event => { if (event.target === aboutDialog) aboutDialog.classList.remove('open'); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') aboutDialog.classList.remove('open'); });
 yearInput.addEventListener('input', render);
 document.getElementById('country').addEventListener('change', render);
 
