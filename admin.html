@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Балтийский Петербург — локальная админка</title>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Балтийский Петербург</h1>
+      <p>Локальная админка · направление «Эстония»</p>
+    </div>
+    <a href="./index.html">← Вернуться к карте</a>
+  </header>
+
+  <main class="workspace">
+    <aside class="list-panel">
+      <div class="panel-heading">
+        <h2>Объекты</h2>
+        <button id="newObject" class="primary">＋ Новый объект</button>
+      </div>
+      <p class="muted" id="loadStatus">Загрузка данных…</p>
+      <div id="objectList" class="object-list"></div>
+      <div class="file-actions">
+        <button id="importButton">Импорт JSON</button>
+        <button id="exportButton" class="primary">Экспорт JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="small">Редактор работает с локальным файлом data/objects.json. После изменений экспортируй JSON и замени им исходный файл в папке data.</p>
+    </aside>
+
+    <section class="editor-panel">
+      <div class="panel-heading">
+        <div>
+          <h2 id="formTitle">Выбери объект</h2>
+          <p class="muted">Поля со звёздочкой обязательны</p>
+        </div>
+        <button id="deleteObject" class="danger" disabled>Удалить объект</button>
+      </div>
+
+      <form id="objectForm">
+        <div class="form-grid">
+          <label class="wide">Название объекта *<input name="name" required maxlength="180"></label>
+          <label>ID *<input name="id" required pattern="[a-zA-Z0-9_-]+" maxlength="80"></label>
+          <label>Страна / регион
+            <select name="country"><option value="Estonia">Эстония</option></select>
+          </label>
+          <label>Тематический слой *
+            <select name="category" required>
+              <option value="economic">Экономический</option>
+              <option value="cultural">Культурный</option>
+              <option value="military">Военный</option>
+            </select>
+          </label>
+          <label>Тип объекта *
+            <select name="type" required>
+              <option value="person">Персоналия</option>
+              <option value="event">Событие</option>
+              <option value="organization">Организация</option>
+            </select>
+          </label>
+          <label>Начальный год *<input name="year_start" type="number" min="1" max="2100" required></label>
+          <label>Конечный год *<input name="year_end" type="number" min="1" max="2100" required></label>
+          <label>Широта *<input name="latitude" type="number" step="any" min="-90" max="90" required></label>
+          <label>Долгота *<input name="longitude" type="number" step="any" min="-180" max="180" required></label>
+          <label class="wide">Описание<textarea name="description" rows="7" placeholder="Историческое описание, связи с Петербургом, контекст…"></textarea></label>
+          <label class="wide">Источники и литература
+            <textarea name="sources" rows="5" placeholder="Одна запись — одна строка. Можно вставлять URL и библиографические описания."></textarea>
+          </label>
+          <label class="wide">Изображения
+            <textarea name="images" rows="3" placeholder="Путь к файлу или URL, одна запись на строку. Например: images/estonia/photo-01.jpg"></textarea>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Сохранить объект</button>
+          <button type="button" id="resetForm">Сбросить форму</button>
+        </div>
+        <p id="formMessage" class="message" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script src="./admin.js"></script>
+</body>
+</html>
