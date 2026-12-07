@@ -44,6 +44,14 @@ input[type=range] { width:100%; accent-color:var(--accent); }
 .timeline-control input { display:block; margin:4px 0 0; }
 .hint { color:var(--muted); font-size:11px; line-height:1.45; margin:8px 0 0; }
 .count { font-size:11px; color:var(--muted); margin:-4px 0 9px; }
+.legend-group { margin:9px 0 12px; }
+.legend-caption { color:var(--muted); font-size:10px; margin-bottom:6px; }
+.legend-row { display:flex; align-items:center; gap:9px; margin:6px 0; color:#3e4a51; font-size:11px; }
+.legend-swatch { width:12px; height:12px; border-radius:50%; border:1px solid #fff; box-shadow:0 0 0 1px #b8c2c7; flex:0 0 12px; }
+.legend-symbol { width:13px; height:13px; display:inline-block; background:#60717a; border:2px solid #fff; box-shadow:0 0 0 1px #9ba8ae; flex:0 0 13px; }
+.legend-person { border-radius:50%; }
+.legend-organization { border-radius:1px; }
+.legend-event { width:0; height:0; flex:0 0 0; background:transparent; border:0; border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:13px solid #60717a; box-shadow:none; }
 .object-list { display:flex; flex-direction:column; gap:5px; }
 .object-item { border:1px solid var(--line); background:white; border-radius:4px; padding:8px; text-align:left; cursor:pointer; color:var(--ink); }
 .object-item:hover,.object-item.active { border-color:#8ca5af; background:#f3f8fa; }
@@ -125,6 +133,23 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       </section>
 
       <section>
+        <h2>Обозначения на карте</h2>
+        <div class="legend-group">
+          <div class="legend-caption">Цвет — тематический слой</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:#b94b45"></span> Военная история</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:#3986b7"></span> Культура</div>
+          <div class="legend-row"><span class="legend-swatch" style="background:#39936b"></span> Экономика</div>
+        </div>
+        <div class="legend-group">
+          <div class="legend-caption">Форма — тип объекта</div>
+          <div class="legend-row"><span class="legend-symbol legend-person"></span> Персоналии</div>
+          <div class="legend-row"><span class="legend-symbol legend-organization"></span> Организации и учреждения</div>
+          <div class="legend-row"><span class="legend-symbol legend-event"></span> События</div>
+        </div>
+        <p class="hint">Число внутри маркера показывает количество объектов в кластере. При увеличении масштаба кластер раскрывается.</p>
+      </section>
+
+      <section>
         <div class="section-title">
           <h2>Хронология</h2>
           <strong id="yearLabel">1700–2026</strong>
@@ -166,7 +191,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 
     <section class="map-area">
       <div id="map" aria-label="Карта Санкт-Петербурга"></div>
-      <div class="map-note">Современная подложка: OpenStreetMap · движок: OpenLayers · исторический слой: план СПб 1868 г.</div>
+      <div class="map-note">OpenStreetMap · исторический план 1868 г. · кластеры объединяют близкие объекты</div>
     </section>
 
     <aside class="detail" id="detail">
@@ -183,15 +208,15 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 (function() {
 const { Map, View } = ol;
 const { Tile: TileLayer, Vector: VectorLayer, Image: ImageLayer } = ol.layer;
-const { OSM, Vector: VectorSource, ImageStatic } = ol.source;
+const { OSM, Vector: VectorSource, Cluster, ImageStatic } = ol.source;
 const { Feature } = ol;
 const { Point } = ol.geom;
-const { Style, Circle: CircleStyle, Fill, Stroke } = ol.style;
+const { Style, Circle: CircleStyle, RegularShape, Fill, Stroke, Text } = ol.style;
 const { fromLonLat } = ol.proj;
 
 const categoryNames = { economic: 'Экономический', cultural: 'Культурный', military: 'Военный' };
 const typeNames = { person: 'Персоналия', event: 'Событие', organization: 'Организация' };
-const categoryColors = { economic: '#347b67', cultural: '#426f9a', military: '#a66b35' };
+const categoryColors = { economic: '#39936b', cultural: '#3986b7', military: '#b94b45' };
 
 // ── Исторический растровый слой (карта Петербурга 1868, встроена в HTML) ──
 // Ручные параметры совмещения из редактора геопривязки (формат v2).
@@ -216,13 +241,37 @@ const historicLayer = new ImageLayer({
 });
 
 const markerSource = new VectorSource();
+const clusterSource = new Cluster({ distance: 36, minDistance: 12, source: markerSource });
 const markerLayer = new VectorLayer({
-  source: markerSource,
+  source: clusterSource,
   style: feature => {
-    const color = categoryColors[feature.get('category')] || '#555';
-    return new Style({
-      image: new CircleStyle({ radius: 8, fill: new Fill({ color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) })
-    });
+    const members = feature.get('features') || [];
+    if (members.length > 1) {
+      return new Style({
+        image: new CircleStyle({
+          radius: Math.min(19, 11 + Math.log2(members.length) * 2),
+          fill: new Fill({ color: '#344b58' }),
+          stroke: new Stroke({ color: '#ffffff', width: 2 })
+        }),
+        text: new Text({
+          text: String(members.length),
+          fill: new Fill({ color: '#ffffff' }),
+          font: '600 11px Inter, sans-serif'
+        })
+      });
+    }
+    const original = members[0] || feature;
+    const color = categoryColors[original.get('category')] || '#60717a';
+    const type = original.get('type');
+    let shape;
+    if (type === 'organization') {
+      shape = new RegularShape({ points: 4, radius: 9, angle: Math.PI / 4, fill: new Fill({ color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) });
+    } else if (type === 'event') {
+      shape = new RegularShape({ points: 3, radius: 10, angle: 0, fill: new Fill({ color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) });
+    } else {
+      shape = new CircleStyle({ radius: 8, fill: new Fill({ color }), stroke: new Stroke({ color: '#ffffff', width: 2 }) });
+    }
+    return new Style({ image: shape });
   }
 });
 
@@ -302,7 +351,7 @@ function render() {
   objectList.innerHTML = '';
   visible.forEach(item => {
     const feature = new Feature({ geometry: new Point(fromLonLat([item.coordinates[1], item.coordinates[0]])) });
-    feature.setProperties({ id: item.id, category: item.category, name: item.name });
+    feature.setProperties({ id: item.id, category: item.category, type: item.type, name: item.name });
     markerSource.addFeature(feature);
     const button = document.createElement('button');
     button.className = 'object-item' + (selectedFeatureId === item.id ? ' active' : '');
@@ -320,7 +369,21 @@ function render() {
 }
 
 map.on('singleclick', event => {
-  const feature = map.forEachFeatureAtPixel(event.pixel, candidate => candidate, { hitTolerance: 5 });
+  const clusterFeature = map.forEachFeatureAtPixel(event.pixel, candidate => candidate, { hitTolerance: 6 });
+  if (!clusterFeature) return;
+  const members = clusterFeature.get('features') || [];
+  if (members.length > 1) {
+    const extent = ol.extent.createEmpty();
+    members.forEach(member => ol.extent.extend(extent, member.getGeometry().getExtent()));
+    const view = map.getView();
+    if (view.getZoom() >= 18) {
+      view.fit(extent, { duration: 300, padding: [70, 70, 70, 70], maxZoom: 19 });
+    } else {
+      view.animate({ center: clusterFeature.getGeometry().getCoordinates(), zoom: Math.min(19, view.getZoom() + 2), duration: 300 });
+    }
+    return;
+  }
+  const feature = members[0];
   if (!feature) return;
   const item = allObjects.find(object => object.id === feature.get('id'));
   if (item) selectObject(item, feature);
