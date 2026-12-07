@@ -97,6 +97,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .detail-image { cursor:zoom-in; }
 .image-viewer { position:fixed; z-index:40; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:#10191feF; }
 .image-viewer.open { display:flex; }
+.image-viewer-panel.single-image { grid-template-columns:minmax(0,1fr); }
 .image-viewer-panel { position:relative; display:grid; grid-template-columns:42px minmax(0,1fr) 42px; align-items:center; gap:14px; width:min(1200px,100%); height:min(90vh,900px); }
 .image-viewer-image-wrap { display:flex; align-items:center; justify-content:center; min-width:0; min-height:0; height:100%; }
 .image-viewer-image { display:block; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
@@ -273,7 +274,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 
   <script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script>
     <section class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
-    <div class="image-viewer-panel">
+    <div class="image-viewer-panel" id="imageViewerPanel">
       <button class="image-viewer-close" id="imageViewerClose" type="button" aria-label="Закрыть просмотр">Закрыть ✕</button>
       <button class="image-viewer-button" id="imageViewerPrev" type="button" aria-label="Предыдущее изображение">‹</button>
       <div class="image-viewer-image-wrap"><img class="image-viewer-image" id="imageViewerImage" alt=""></div>
@@ -402,11 +403,13 @@ const resultCount = document.getElementById('resultCount');
 const detail = document.getElementById('detail');
 const imageViewer = document.getElementById('imageViewer');
 const imageViewerImage = document.getElementById('imageViewerImage');
+const imageViewerPanel = document.getElementById('imageViewerPanel');
 const imageViewerCount = document.getElementById('imageViewerCount');
 let viewerImages = [];
 let viewerImageIndex = 0;
 function updateImageViewer() {
   if (!viewerImages.length) return;
+  imageViewerPanel.classList.toggle('single-image', viewerImages.length < 2);
   imageViewerImage.src = viewerImages[viewerImageIndex];
   imageViewerCount.textContent = `${viewerImageIndex + 1} / ${viewerImages.length}`;
   document.getElementById('imageViewerPrev').hidden = viewerImages.length < 2;
