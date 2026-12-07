@@ -392,9 +392,11 @@ function showDetails(item) {
       <h2>${escapeHtml(item.name)}</h2>
       <div class="meta">${typeNames[item.type] || item.type} · ${categoryNames[item.category] || item.category}<br>
       ${item.year_start}${item.year_end !== item.year_start ? '–' + item.year_end : ''}</div>
-      <span class="tag">Эстония</span>
-      <span class="tag">${categoryNames[item.category] || item.category}</span>
-      <span class="detail-filter-label">Показать на карте только этот тип</span>
+      <span class="detail-filter-label">Страна / регион</span>
+      <button class="tag tag-button" type="button" data-filter-country="${escapeHtml(item.country)}">${item.country === 'Estonia' ? 'Эстония' : escapeHtml(item.country)} · фильтр</button>
+      <span class="detail-filter-label">Тематический слой</span>
+      <button class="tag tag-button" type="button" data-filter-category="${escapeHtml(item.category)}">${categoryNames[item.category] || item.category} · фильтр</button>
+      <span class="detail-filter-label">Тип объекта</span>
       <button class="tag tag-button" type="button" data-filter-type="${escapeHtml(item.type)}">${typeNames[item.type] || item.type} · фильтр</button>
       <p>${escapeHtml(item.description || 'Описание пока не добавлено.')}</p>
       <h3>Изображения</h3>${images}
@@ -405,6 +407,18 @@ function showDetails(item) {
   detail.classList.add('open');
   detail.setAttribute('aria-hidden', 'false');
   detail.querySelector('.detail-close').addEventListener('click', closeDetail);
+  detail.querySelector('[data-filter-country]').addEventListener('click', () => {
+    const countrySelect = document.getElementById('country');
+    const option = [...countrySelect.options].find(option => option.value === item.country && !option.disabled);
+    if (option) {
+      countrySelect.value = item.country;
+      render();
+    }
+  });
+  detail.querySelector('[data-filter-category]').addEventListener('click', () => {
+    document.querySelectorAll('.category').forEach(input => { input.checked = input.value === item.category; });
+    render();
+  });
   detail.querySelector('[data-filter-type]').addEventListener('click', () => {
     document.querySelectorAll('.type').forEach(input => { input.checked = input.value === item.type; });
     render();
