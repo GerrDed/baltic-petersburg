@@ -38,6 +38,10 @@ select { width:100%; padding:9px 10px; border:1px solid var(--line); background:
 .section-title strong { font-size:15px; color:var(--accent); }
 input[type=range] { width:100%; accent-color:var(--accent); }
 .range-labels { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; }
+.timeline-control { margin-top:10px; }
+.timeline-control label { display:flex; justify-content:space-between; align-items:center; gap:8px; color:var(--muted); font-size:11px; }
+.timeline-control strong { color:var(--ink); font-size:12px; font-variant-numeric:tabular-nums; }
+.timeline-control input { display:block; margin:4px 0 0; }
 .hint { color:var(--muted); font-size:11px; line-height:1.45; margin:8px 0 0; }
 .count { font-size:11px; color:var(--muted); margin:-4px 0 9px; }
 .object-list { display:flex; flex-direction:column; gap:5px; }
@@ -85,7 +89,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <div class="about-head"><h2 id="aboutTitle">О проекте</h2><button class="about-close" id="aboutClose" type="button" aria-label="Закрыть">Закрыть ✕</button></div>
       <p><strong>«Балтийский Петербург»</strong> — интерактивный исторический атлас, посвящённый связям Петербурга с Балтийским регионом. Проект собирает на одной карте людей, события и организации, связанные с историей Эстонии, Финляндии, Швеции и Латвии.</p>
       <h3>Как пользоваться атласом</h3>
-      <ul><li>Выбери страну или регион. Сейчас доступна Эстония; остальные направления обозначены как будущие этапы.</li><li>Включай тематические слои: экономический, культурный и военный.</li><li>Фильтруй объекты по типу и перемещайся по хронологии.</li><li>Выбирай маркер или запись в списке, чтобы открыть карточку объекта.</li><li>Исторический план 1868 года можно включать и настраивать его прозрачность. Его положение настроено вручную по опорной точке и масштабу; точность совмещения ещё проверяется.</li></ul>
+      <ul><li>Выбери страну или регион. Сейчас доступна Эстония; остальные направления обозначены как будущие этапы.</li><li>Включай тематические слои: экономический, культурный и военный.</li><li>Задай начальный и конечный год, чтобы увидеть объекты, чьи периоды пересекаются с выбранным интервалом.</li><li>Выбирай маркер или запись в списке, чтобы открыть карточку объекта.</li><li>Исторический план 1868 года можно включать и настраивать его прозрачность. Его положение настроено вручную по опорной точке и масштабу; точность совмещения ещё проверяется.</li></ul>
       <h3>Источники и методика</h3>
       <p>Карточки атласа должны сопровождаться ссылками на архивные документы, публикации источников и научную литературу. Демонстрационные записи в этой версии служат только для проверки интерфейса и не являются подтверждёнными историческими сведениями.</p>
       <h3>Статус проекта</h3>
@@ -123,11 +127,18 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <section>
         <div class="section-title">
           <h2>Хронология</h2>
-          <strong id="yearLabel">1900</strong>
+          <strong id="yearLabel">1700–2026</strong>
         </div>
-        <input id="year" type="range" min="1700" max="2026" step="1" value="1900">
+        <div class="timeline-control">
+          <label for="yearFrom">Начало периода <strong id="yearFromLabel">1700</strong></label>
+          <input id="yearFrom" type="range" min="1700" max="2026" step="1" value="1700">
+        </div>
+        <div class="timeline-control">
+          <label for="yearTo">Конец периода <strong id="yearToLabel">2026</strong></label>
+          <input id="yearTo" type="range" min="1700" max="2026" step="1" value="2026">
+        </div>
         <div class="range-labels"><span>1700</span><span>2026</span></div>
-        <p class="hint">Показываются объекты, период существования которых включает выбранный год.</p>
+        <p class="hint">Показываются объекты, чьи периоды существования пересекаются с выбранным интервалом.</p>
       </section>
 
       <section>
@@ -224,8 +235,11 @@ const map = new Map({
 let allObjects = [];
 let selectedFeatureId = null;
 
-const yearInput = document.getElementById('year');
+const yearFromInput = document.getElementById('yearFrom');
+const yearToInput = document.getElementById('yearTo');
 const yearLabel = document.getElementById('yearLabel');
+const yearFromLabel = document.getElementById('yearFromLabel');
+const yearToLabel = document.getElementById('yearToLabel');
 const objectList = document.getElementById('objectList');
 const resultCount = document.getElementById('resultCount');
 const detail = document.getElementById('detail');
@@ -270,14 +284,19 @@ function selectObject(item, feature) {
 }
 
 function render() {
-  const year = Number(yearInput.value);
-  yearLabel.textContent = year;
+  const yearFrom = Number(yearFromInput.value);
+  const yearTo = Number(yearToInput.value);
+  yearFromInput.max = yearTo;
+  yearToInput.min = yearFrom;
+  yearFromLabel.textContent = yearFrom;
+  yearToLabel.textContent = yearTo;
+  yearLabel.textContent = `${yearFrom}–${yearTo}`;
   const categories = checkedValues('.category');
   const types = checkedValues('.type');
   const country = document.getElementById('country').value;
   const visible = allObjects.filter(item =>
     item.country === country && categories.includes(item.category) && types.includes(item.type) &&
-    item.year_start <= year && item.year_end >= year
+    item.year_start <= yearTo && item.year_end >= yearFrom
   );
   markerSource.clear();
   objectList.innerHTML = '';
@@ -335,7 +354,14 @@ document.getElementById('aboutOpen').addEventListener('click', () => aboutDialog
 document.getElementById('aboutClose').addEventListener('click', () => aboutDialog.classList.remove('open'));
 aboutDialog.addEventListener('click', event => { if (event.target === aboutDialog) aboutDialog.classList.remove('open'); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') aboutDialog.classList.remove('open'); });
-yearInput.addEventListener('input', render);
+yearFromInput.addEventListener('input', () => {
+  if (Number(yearFromInput.value) > Number(yearToInput.value)) yearToInput.value = yearFromInput.value;
+  render();
+});
+yearToInput.addEventListener('input', () => {
+  if (Number(yearToInput.value) < Number(yearFromInput.value)) yearFromInput.value = yearToInput.value;
+  render();
+});
 document.getElementById('country').addEventListener('change', render);
 
 start();
