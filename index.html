@@ -351,7 +351,7 @@ function render() {
   objectList.innerHTML = '';
   visible.forEach(item => {
     const feature = new Feature({ geometry: new Point(fromLonLat([item.coordinates[1], item.coordinates[0]])) });
-    feature.setProperties({ id: item.id, category: item.category, name: item.name });
+    feature.setProperties({ id: item.id, category: item.category, type: item.type, name: item.name });
     markerSource.addFeature(feature);
     const button = document.createElement('button');
     button.className = 'object-item' + (selectedFeatureId === item.id ? ' active' : '');
