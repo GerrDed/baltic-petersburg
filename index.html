@@ -74,6 +74,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .map-area { position:relative; min-width:0; }
 #map { width:100%; height:100%; background:#e8eceb; }
 .map-note { position:absolute; z-index:5; bottom:10px; left:10px; background:#ffffffeb; padding:5px 8px; border-radius:3px; font-size:10px; color:#59656b; pointer-events:none; }
+.map-tooltip { position:absolute; z-index:8; display:none; max-width:260px; padding:7px 10px; border:1px solid #d5dfe2; border-radius:4px; background:#fffefa; color:#26343b; box-shadow:0 3px 12px #2639432b; font:500 12px/1.35 var(--sans); pointer-events:none; white-space:normal; }
 .empty-state { text-align:center; color:var(--muted); padding:65px 16px; }
 .empty-state h2 { color:var(--ink); font-family:var(--serif); font-size:26px; line-height:1.05; font-weight:600; margin:12px 0 7px; }
 .empty-state p { font-size:13px; line-height:1.6; }
@@ -187,6 +188,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 
     <section class="map-area">
       <div id="map" aria-label="Карта Санкт-Петербурга"></div>
+      <div id="mapTooltip" class="map-tooltip" role="status" aria-live="polite"></div>
       <div class="map-note">OpenStreetMap · исторический план 1868 г. · кластеры объединяют близкие объекты</div>
       <div class="timeline-dock" aria-label="Фильтр по времени">
         <div class="timeline-heading">Хронология<strong id="yearLabel">1703–1937</strong></div>
@@ -289,6 +291,38 @@ const map = new Map({
 
 let allObjects = [];
 let selectedFeatureId = null;
+const mapTooltip = document.getElementById('mapTooltip');
+
+map.on('pointermove', event => {
+  if (event.dragging) {
+    mapTooltip.style.display = 'none';
+    map.getTargetElement().style.cursor = '';
+    return;
+  }
+  const hit = map.forEachFeatureAtPixel(event.pixel, feature => feature, { hitTolerance: 8 });
+  if (!hit) {
+    mapTooltip.style.display = 'none';
+    map.getTargetElement().style.cursor = '';
+    return;
+  }
+  const members = hit.get('features') || [];
+  const label = members.length > 1 ? `${members.length} объектов` : (members[0] || hit).get('name');
+  if (!label) {
+    mapTooltip.style.display = 'none';
+    map.getTargetElement().style.cursor = '';
+    return;
+  }
+  mapTooltip.textContent = label;
+  mapTooltip.style.display = 'block';
+  mapTooltip.style.left = `${event.pixel[0] + 14}px`;
+  mapTooltip.style.top = `${event.pixel[1] + 14}px`;
+  map.getTargetElement().style.cursor = 'pointer';
+});
+
+map.getViewport().addEventListener('mouseleave', () => {
+  mapTooltip.style.display = 'none';
+  map.getTargetElement().style.cursor = '';
+});
 
 const yearFromInput = document.getElementById('yearFrom');
 const yearToInput = document.getElementById('yearTo');
