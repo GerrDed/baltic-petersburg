@@ -15,7 +15,8 @@ body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--sa
 .topbar { min-height:94px; padding:14px 26px; background:#263b46; color:white; display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .topbar h1 { margin:0; font-family:var(--serif); font-size:42px; line-height:.92; font-weight:600; letter-spacing:-.025em; }
 .topbar p { margin:7px 0 0; color:#d0dadd; font-size:11px; line-height:1.35; letter-spacing:.035em; }
-.top-actions { display:flex; align-items:center; gap:12px; }
+.top-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end; }
+.top-nav { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
 .about-button { border:1px solid #718791; background:transparent; color:#fff; padding:8px 12px; border-radius:4px; cursor:pointer; font:inherit; font-size:12px; }
 .about-button:hover { background:#344b58; }
 .about-dialog { position:fixed; z-index:20; inset:0; display:none; align-items:center; justify-content:center; padding:20px; background:#14232dcc; }
@@ -28,10 +29,16 @@ body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--sa
 .about-panel h3 { margin:22px 0 7px; font-family:var(--sans); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
 .country-future { color:#9aa3a8; }
 .status { border:1px solid #718791; color:#d9e3e7; padding:6px 9px; border-radius:4px; font-size:10px; letter-spacing:.08em; }
-.layout { display:grid; grid-template-columns:245px minmax(380px,1fr) 300px; height:calc(100vh - 94px); min-height:570px; }
+.layout { display:grid; grid-template-columns:245px minmax(0,1fr); height:calc(100vh - 94px); min-height:570px; position:relative; }
 .sidebar,.detail { background:var(--panel); overflow-y:auto; padding:20px 17px; }
 .sidebar { border-right:1px solid var(--line); }
-.detail { border-left:1px solid var(--line); }
+.detail { position:fixed; z-index:12; top:94px; right:0; bottom:0; width:min(360px,calc(100vw - 245px)); display:none; border-left:1px solid var(--line); box-shadow:-10px 0 30px #2639431c; }
+.detail.open { display:block; }
+.detail-close { float:right; border:0; border-radius:4px; background:#edf2f3; color:#263943; padding:6px 9px; margin:0 0 12px 12px; cursor:pointer; font:inherit; font-size:17px; line-height:1; }
+.detail-close:hover { background:#dfe9ec; }
+.tag-button { border:0; cursor:pointer; font:inherit; }
+.tag-button:hover { background:#dce8ec; color:#203e4a; }
+.detail-filter-label { display:block; margin:12px 0 6px; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
 .sidebar section { margin-bottom:25px; }
 .sidebar section > h2 { margin:0 0 12px; font-family:var(--serif); font-size:23px; line-height:1.05; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
 h2 { font-family:var(--sans); font-size:13px; margin:0 0 11px; font-weight:700; }
@@ -93,8 +100,8 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .ol-zoom { top:10px; left:10px; }
 .ol-control button { background:#fff !important; color:#263943 !important; border:1px solid #d5dfe2 !important; }
 .ol-control button:hover { background:#edf3f5 !important; }
-@media (max-width:950px) { .layout { grid-template-columns:220px minmax(300px,1fr); } .detail { display:none; } }
-@media (max-width:620px) { .layout { display:flex; flex-direction:column; height:auto; } .sidebar { order:2; border-right:0; } .map-area { order:1; height:55vh; min-height:360px; } .topbar { min-height:82px; height:auto; padding:13px 16px; } .topbar h1 { font-size:34px; } .topbar p { max-width:270px; font-size:10px; } .status { display:none; } }
+@media (max-width:950px) { .layout { grid-template-columns:220px minmax(0,1fr); } .detail { width:min(360px,calc(100vw - 220px)); } }
+@media (max-width:620px) { .layout { display:flex; flex-direction:column; height:auto; min-height:0; } .sidebar { order:2; border-right:0; } .map-area { order:1; height:65vh; min-height:420px; } .topbar { min-height:82px; height:auto; padding:13px 16px; align-items:flex-start; } .topbar h1 { font-size:34px; } .topbar p { max-width:270px; font-size:10px; } .top-actions { gap:6px; } .top-nav { gap:5px; } .about-button { padding:7px 8px; font-size:11px; } .status { display:none; } .detail { top:82px; width:min(380px,100vw); } }
   </style>
 </head>
 <body>
@@ -103,7 +110,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <h1>Балтийский Петербург</h1>
       <p>Исторический атлас связей Петербурга и Балтийского региона</p>
     </div>
-    <div class="top-actions"><button class="about-button" id="aboutOpen" type="button">О проекте</button><div class="status">ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ</div></div>
+    <div class="top-actions"><nav class="top-nav" aria-label="Информация о проекте"><button class="about-button" id="aboutOpen" type="button">О проекте</button><button class="about-button" id="sourcesOpen" type="button">Источники</button><button class="about-button" id="helpOpen" type="button">Как пользоваться</button></nav><div class="status">ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ</div></div>
   </header>
 
   <section class="about-dialog" id="aboutDialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
@@ -117,6 +124,45 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <h3>Статус проекта</h3>
       <p>Технический прототип. Сейчас разрабатывается направление «Эстония»; структура готовится к последующему расширению на другие страны и регионы Балтики.</p>
       <p class="hint">Историческая подложка: «План С.-Петербурга», картографическое заведение А. Ильина, 1868. Современная карта: © OpenStreetMap contributors.</p>
+    </div>
+  </section>
+
+  <section class="about-dialog" id="sourcesDialog" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+    <div class="about-panel">
+      <div class="about-head"><h2 id="sourcesTitle">Источники</h2><button class="about-close" data-dialog-close type="button" aria-label="Закрыть">✕</button></div>
+      <p>Атлас строится на сочетании архивных документов, опубликованных источников, научных исследований и справочных материалов. Для каждого объекта в карточке приводятся использованные источники и литература; по мере развития проекта библиографические записи будут уточняться и дополняться ссылками на цифровые копии.</p>
+      <h3>Основная исследовательская литература</h3>
+      <ul>
+        <li>Pullat, Raimo. <em>Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani.</em> Tallinn: Eesti Raamat, 1981.</li>
+        <li>Pullat, Raimo. <em>Lootuste linn Peterburi ja eesti haritlaskonna kujunemine kuni 1917.</em> Tallinn: Estopol, 2004.</li>
+        <li>Мусаев В. И. <em>Эстонская диаспора на Северо-Западе России во второй половине XIX — первой половине XX в.</em> СПб.: Нестор, 2009.</li>
+        <li>Юхнёва Н. В. <em>Этнический состав и этносоциальная структура населения Петербурга, вторая половина XIX — начало XX в.: статистический анализ.</em> Л.: Наука, 1984.</li>
+        <li>Тамби С. А. «Эстонцы на Васильевском острове Санкт-Петербурга» // <em>Финно-угорский мир.</em> 2019. № 1. С. 61–72.</li>
+        <li>Костромин К. «Православные эстонцы в Петербургской губернии: судьба диаспоры в автохтонном окружении» // <em>Quaestio Rossica.</em> 2024. Т. 12, № 1. С. 146–159.</li>
+        <li>Duke, S. T. “Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative.”</li>
+      </ul>
+      <h3>Принципы отбора</h3>
+      <p>Мы отдаём предпочтение академическим публикациям, архивным материалам и источникам, позволяющим проверить конкретные сведения: даты, адреса, состав участников и историю учреждений. Популярные публикации и справочные сайты используются как ориентиры и требуют дополнительной проверки.</p>
+      <p class="hint">Список предварительный. Библиография будет расширяться вместе с наполнением атласа; наличие записи в списке не означает, что каждый источник использован для каждой карточки.</p>
+    </div>
+  </section>
+
+  <section class="about-dialog" id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="about-panel">
+      <div class="about-head"><h2 id="helpTitle">Как пользоваться</h2><button class="about-close" data-dialog-close type="button" aria-label="Закрыть">✕</button></div>
+      <h3>Выбор региона</h3>
+      <p>Сейчас доступно направление «Эстония». Финляндия, Швеция и Латвия обозначены в списке как будущие разделы атласа.</p>
+      <h3>Тематические слои и типы</h3>
+      <p>В левой панели можно включать и выключать экономический, культурный и военный слои, а также фильтровать объекты по типу: персоналии, события и организации. Цвет маркера обозначает тему, форма — тип объекта.</p>
+      <h3>Карта и карточки</h3>
+      <p>Нажмите на отдельный маркер, чтобы открыть карточку с описанием, датами и источниками. Нажатие на кластер приблизит карту к группе объектов. Всплывающая подпись при наведении показывает название объекта или число элементов в кластере. Карточку можно закрыть крестиком в её верхнем углу.</p>
+      <h3>Фильтр по времени</h3>
+      <p>Нижний ползунок задаёт начальный и конечный год. На карте остаются объекты, период которых пересекается с выбранным интервалом.</p>
+      <h3>Историческая подложка</h3>
+      <p>В левой панели можно включить план Петербурга 1868 года и изменить его прозрачность. Положение плана в этой версии настроено вручную и может иметь локальные смещения относительно современной карты.</p>
+      <h3>Фильтр из карточки</h3>
+      <p>В карточке объекта нажмите на его тип — например, «Организация». Карта оставит объекты этого типа; остальные типы будут временно отключены. Вернуть полный набор можно переключателями «Тип объекта» слева.</p>
+      <p class="hint">Интерфейс находится в разработке. Некоторые функции и описания могут изменяться.</p>
     </div>
   </section>
 
@@ -202,13 +248,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       </div>
     </section>
 
-    <aside class="detail" id="detail">
-      <div class="empty-state">
-        <div class="empty-icon">⌖</div>
-        <h2>Выберите объект</h2>
-        <p>Нажмите на маркер карты или название в списке, чтобы открыть карточку.</p>
-      </div>
-    </aside>
+    <aside class="detail" id="detail" aria-label="Карточка объекта" aria-hidden="true"></aside>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script>
@@ -348,17 +388,46 @@ function showDetails(item) {
     : '<p class="hint">Изображения пока не добавлены.</p>';
   detail.innerHTML = `
     <article class="detail-card">
+      <button class="detail-close" type="button" aria-label="Закрыть карточку" title="Закрыть">✕</button>
       <h2>${escapeHtml(item.name)}</h2>
       <div class="meta">${typeNames[item.type] || item.type} · ${categoryNames[item.category] || item.category}<br>
       ${item.year_start}${item.year_end !== item.year_start ? '–' + item.year_end : ''}</div>
-      <span class="tag">Эстония</span>
-      <span class="tag">${categoryNames[item.category] || item.category}</span>
+      <span class="detail-filter-label">Страна / регион</span>
+      <button class="tag tag-button" type="button" data-filter-country="${escapeHtml(item.country)}">${item.country === 'Estonia' ? 'Эстония' : escapeHtml(item.country)} · фильтр</button>
+      <span class="detail-filter-label">Тематический слой</span>
+      <button class="tag tag-button" type="button" data-filter-category="${escapeHtml(item.category)}">${categoryNames[item.category] || item.category} · фильтр</button>
+      <span class="detail-filter-label">Тип объекта</span>
+      <button class="tag tag-button" type="button" data-filter-type="${escapeHtml(item.type)}">${typeNames[item.type] || item.type} · фильтр</button>
       <p>${escapeHtml(item.description || 'Описание пока не добавлено.')}</p>
       <h3>Изображения</h3>${images}
       <h3>Источники и литература</h3>
       <ul>${sources || '<li>Источники пока не добавлены.</li>'}</ul>
       <p class="hint">Координаты: ${item.coordinates[0].toFixed(5)}, ${item.coordinates[1].toFixed(5)}</p>
     </article>`;
+  detail.classList.add('open');
+  detail.setAttribute('aria-hidden', 'false');
+  detail.querySelector('.detail-close').addEventListener('click', closeDetail);
+  detail.querySelector('[data-filter-country]').addEventListener('click', () => {
+    const countrySelect = document.getElementById('country');
+    const option = [...countrySelect.options].find(option => option.value === item.country && !option.disabled);
+    if (option) {
+      countrySelect.value = item.country;
+      render();
+    }
+  });
+  detail.querySelector('[data-filter-category]').addEventListener('click', () => {
+    document.querySelectorAll('.category').forEach(input => { input.checked = input.value === item.category; });
+    render();
+  });
+  detail.querySelector('[data-filter-type]').addEventListener('click', () => {
+    document.querySelectorAll('.type').forEach(input => { input.checked = input.value === item.type; });
+    render();
+  });
+}
+
+function closeDetail() {
+  detail.classList.remove('open');
+  detail.setAttribute('aria-hidden', 'true');
 }
 
 function selectObject(item, feature) {
@@ -400,7 +469,8 @@ function render() {
   if (!visible.length) objectList.innerHTML = '<p class="hint">Для выбранных фильтров объектов нет.</p>';
   if (selectedFeatureId && !visible.some(item => item.id === selectedFeatureId)) {
     selectedFeatureId = null;
-    detail.innerHTML = '<div class="empty-state"><div class="empty-icon">⌖</div><h2>Выберите объект</h2><p>Объект скрыт текущими фильтрами.</p></div>';
+    closeDetail();
+    detail.innerHTML = '';
   }
 }
 
@@ -448,11 +518,22 @@ async function start() {
 }
 
 document.querySelectorAll('.category, .type').forEach(el => el.addEventListener('change', render));
-const aboutDialog = document.getElementById('aboutDialog');
-document.getElementById('aboutOpen').addEventListener('click', () => aboutDialog.classList.add('open'));
-document.getElementById('aboutClose').addEventListener('click', () => aboutDialog.classList.remove('open'));
-aboutDialog.addEventListener('click', event => { if (event.target === aboutDialog) aboutDialog.classList.remove('open'); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape') aboutDialog.classList.remove('open'); });
+const dialogs = {
+  about: document.getElementById('aboutDialog'),
+  sources: document.getElementById('sourcesDialog'),
+  help: document.getElementById('helpDialog')
+};
+document.getElementById('aboutOpen').addEventListener('click', () => dialogs.about.classList.add('open'));
+document.getElementById('sourcesOpen').addEventListener('click', () => dialogs.sources.classList.add('open'));
+document.getElementById('helpOpen').addEventListener('click', () => dialogs.help.classList.add('open'));
+document.getElementById('aboutClose').addEventListener('click', () => dialogs.about.classList.remove('open'));
+Object.values(dialogs).forEach(dialog => {
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.classList.remove('open'); });
+  dialog.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => dialog.classList.remove('open')));
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') Object.values(dialogs).forEach(dialog => dialog.classList.remove('open'));
+});
 yearFromInput.addEventListener('input', () => {
   if (Number(yearFromInput.value) > Number(yearToInput.value)) yearToInput.value = yearFromInput.value;
   render();
