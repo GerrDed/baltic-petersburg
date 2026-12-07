@@ -38,6 +38,8 @@ body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--sa
 .detail-close:hover { background:#dfe9ec; }
 .tag-button { border:0; cursor:pointer; font:inherit; }
 .tag-button:hover { background:#dce8ec; color:#203e4a; }
+.related-object-links { display:flex; flex-direction:column; align-items:flex-start; gap:7px; margin:8px 0 16px; }
+.related-object-links .tag-button { max-width:100%; text-align:left; white-space:normal; line-height:1.4; }
 .detail-filter-label { display:block; margin:12px 0 6px; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
 .sidebar section { margin-bottom:25px; }
 .sidebar section > h2 { margin:0 0 12px; font-family:var(--serif); font-size:23px; line-height:1.05; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
@@ -464,6 +466,13 @@ function showDetails(item) {
       <span class="detail-filter-label">Тип объекта</span>
       <button class="tag tag-button" type="button" data-filter-type="${escapeHtml(item.type)}">${typeNames[item.type] || item.type} · фильтр</button>
       <p>${escapeHtml(item.description || 'Описание пока не добавлено.')}</p>
+      ${item.address ? `<p class="hint"><strong>Адрес:</strong> ${escapeHtml(item.address)}</p>` : ''}
+      ${Array.isArray(item.related_ids) && item.related_ids.length ? `
+        <h3>Связанные карточки</h3>
+        <div class="related-object-links">${item.related_ids.map(id => {
+          const related = allObjects.find(object => object.id === id);
+          return related ? `<button class="tag tag-button" type="button" data-related-object="${escapeHtml(id)}">${escapeHtml(related.name)}</button>` : '';
+        }).join('')}</div>` : ''}
       <h3>Источники и литература</h3>
       <ul>${sources || '<li>Источники пока не добавлены.</li>'}</ul>
       <p class="hint">Координаты: ${item.coordinates[0].toFixed(5)}, ${item.coordinates[1].toFixed(5)}</p>
@@ -510,6 +519,20 @@ function showDetails(item) {
   detail.querySelector('[data-filter-type]').addEventListener('click', () => {
     document.querySelectorAll('.type').forEach(input => { input.checked = input.value === item.type; });
     render();
+  });
+  detail.querySelectorAll('[data-related-object]').forEach(button => {
+    button.addEventListener('click', () => {
+      const related = allObjects.find(object => object.id === button.dataset.relatedObject);
+      if (!related) return;
+      selectedFeatureId = related.id;
+      map.getView().animate({
+        center: fromLonLat([related.coordinates[1], related.coordinates[0]]),
+        zoom: Math.max(map.getView().getZoom(), 15),
+        duration: 350
+      });
+      showDetails(related);
+      document.querySelectorAll('.object-item').forEach(row => row.classList.toggle('active', row.dataset.id === related.id));
+    });
   });
 }
 
