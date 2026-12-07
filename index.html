@@ -441,7 +441,7 @@ function showDetails(item) {
   const gallery = imageList.length
     ? `<div class="detail-gallery" aria-label="Фотографии объекта">
         <button class="detail-gallery-button" type="button" data-gallery-prev aria-label="Предыдущее фото">‹</button>
-        <img class="detail-image" data-gallery-image src="${escapeHtml(imageList[0])}" alt="${escapeHtml(item.name)}" role="button" tabindex="0" aria-label="Открыть изображение в увеличенном виде">
+        <img class="detail-image" data-gallery-image src="${escapeHtml(imageList[0])}" alt="${escapeHtml(item.name)}" style="display:block;width:100%;height:270px;max-width:none;object-fit:contain;" role="button" tabindex="0" aria-label="Открыть изображение в увеличенном виде">
         <button class="detail-gallery-button" type="button" data-gallery-next aria-label="Следующее фото">›</button>
         <div class="detail-gallery-count" data-gallery-count>1 / ${imageList.length}</div>
       </div>`
