@@ -74,6 +74,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .map-area { position:relative; min-width:0; }
 #map { width:100%; height:100%; background:#e8eceb; }
 .map-note { position:absolute; z-index:5; bottom:10px; left:10px; background:#ffffffeb; padding:5px 8px; border-radius:3px; font-size:10px; color:#59656b; pointer-events:none; }
+.map-tooltip { position:absolute; z-index:7; display:none; max-width:260px; padding:7px 10px; border:1px solid #d5dfe2; border-radius:4px; background:#fffefa; color:#26343b; box-shadow:0 3px 12px #26394326; font:500 12px/1.35 var(--sans); pointer-events:none; white-space:normal; }
 .empty-state { text-align:center; color:var(--muted); padding:65px 16px; }
 .empty-state h2 { color:var(--ink); font-family:var(--serif); font-size:26px; line-height:1.05; font-weight:600; margin:12px 0 7px; }
 .empty-state p { font-size:13px; line-height:1.6; }
@@ -187,6 +188,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 
     <section class="map-area">
       <div id="map" aria-label="Карта Санкт-Петербурга"></div>
+      <div id="mapTooltip" class="map-tooltip" role="tooltip"></div>
       <div class="map-note">OpenStreetMap · исторический план 1868 г. · кластеры объединяют близкие объекты</div>
       <div class="timeline-dock" aria-label="Фильтр по времени">
         <div class="timeline-heading">Хронология<strong id="yearLabel">1703–1937</strong></div>
@@ -369,6 +371,39 @@ function render() {
     detail.innerHTML = '<div class="empty-state"><div class="empty-icon">⌖</div><h2>Выберите объект</h2><p>Объект скрыт текущими фильтрами.</p></div>';
   }
 }
+
+const mapTooltip = document.getElementById('mapTooltip');
+const mapElement = document.getElementById('map');
+
+function hideMapTooltip() {
+  mapTooltip.style.display = 'none';
+  mapElement.style.cursor = '';
+}
+
+map.on('pointermove', event => {
+  if (event.dragging) {
+    hideMapTooltip();
+    return;
+  }
+  const hit = map.forEachFeatureAtPixel(event.pixel, candidate => candidate, { hitTolerance: 6 });
+  const members = hit ? (hit.get('features') || []) : [];
+  if (members.length !== 1) {
+    hideMapTooltip();
+    return;
+  }
+  const name = members[0].get('name');
+  if (!name) {
+    hideMapTooltip();
+    return;
+  }
+  mapTooltip.textContent = name;
+  mapTooltip.style.display = 'block';
+  mapTooltip.style.left = Math.min(event.pixel[0] + 14, mapElement.clientWidth - mapTooltip.offsetWidth - 8) + 'px';
+  mapTooltip.style.top = Math.max(8, event.pixel[1] + 14) + 'px';
+  mapElement.style.cursor = 'pointer';
+});
+
+mapElement.addEventListener('pointerleave', hideMapTooltip);
 
 map.on('singleclick', event => {
   const clusterFeature = map.forEachFeatureAtPixel(event.pixel, candidate => candidate, { hitTolerance: 6 });
