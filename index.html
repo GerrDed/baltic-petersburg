@@ -91,7 +91,11 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .detail-card p { font-size:14px; line-height:1.65; }
 .detail-card h3 { font-family:var(--sans); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); margin:23px 0 8px; }
 .detail-card ul { padding-left:18px; font-size:13px; line-height:1.65; }
-.detail-image { max-width:100%; height:auto; border-radius:3px; margin:5px 0; }
+.detail-gallery { display:grid; grid-template-columns:30px minmax(0,1fr) 30px; align-items:center; gap:6px; margin:4px 0 18px; padding:8px; background:#f3f5f4; border:1px solid var(--line); border-radius:4px; }
+.detail-image { display:block; width:100%; height:170px; object-fit:contain; border-radius:3px; margin:0; }
+.detail-gallery-button { width:30px; height:34px; border:1px solid #d5dfe2; border-radius:4px; background:#fff; color:var(--accent); cursor:pointer; font:600 20px/1 var(--sans); }
+.detail-gallery-button:hover { background:#e8eff1; }
+.detail-gallery-count { grid-column:1 / -1; text-align:center; color:var(--muted); font-size:10px; font-variant-numeric:tabular-nums; }
 .tag { display:inline-block; background:#edf2f3; color:#385967; padding:4px 7px; border-radius:3px; font-size:10px; margin:0 4px 4px 0; }
 .historic-status { display:inline-block; padding:3px 8px; border-radius:3px; font-size:10px; font-weight:600; margin-bottom:10px; background:#e6f4ea; color:#2d7a4f; border:1px solid #b6dfca; }
 .opacity-row { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
@@ -383,13 +387,20 @@ function escapeHtml(value) {
 
 function showDetails(item) {
   const sources = (item.sources || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
-  const images = (item.images || []).length
-    ? item.images.map(src => `<img class="detail-image" src="${escapeHtml(src)}" alt="">`).join('')
+  const imageList = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
+  const gallery = imageList.length
+    ? `<div class="detail-gallery" aria-label="Фотографии объекта">
+        <button class="detail-gallery-button" type="button" data-gallery-prev aria-label="Предыдущее фото">‹</button>
+        <img class="detail-image" data-gallery-image src="${escapeHtml(imageList[0])}" alt="${escapeHtml(item.name)}">
+        <button class="detail-gallery-button" type="button" data-gallery-next aria-label="Следующее фото">›</button>
+        <div class="detail-gallery-count" data-gallery-count>1 / ${imageList.length}</div>
+      </div>`
     : '<p class="hint">Изображения пока не добавлены.</p>';
   detail.innerHTML = `
     <article class="detail-card">
       <button class="detail-close" type="button" aria-label="Закрыть карточку" title="Закрыть">✕</button>
       <h2>${escapeHtml(item.name)}</h2>
+      ${gallery}
       <div class="meta">${typeNames[item.type] || item.type} · ${categoryNames[item.category] || item.category}<br>
       ${item.year_start}${item.year_end !== item.year_start ? '–' + item.year_end : ''}</div>
       <span class="detail-filter-label">Страна / регион</span>
@@ -399,7 +410,6 @@ function showDetails(item) {
       <span class="detail-filter-label">Тип объекта</span>
       <button class="tag tag-button" type="button" data-filter-type="${escapeHtml(item.type)}">${typeNames[item.type] || item.type} · фильтр</button>
       <p>${escapeHtml(item.description || 'Описание пока не добавлено.')}</p>
-      <h3>Изображения</h3>${images}
       <h3>Источники и литература</h3>
       <ul>${sources || '<li>Источники пока не добавлены.</li>'}</ul>
       <p class="hint">Координаты: ${item.coordinates[0].toFixed(5)}, ${item.coordinates[1].toFixed(5)}</p>
@@ -407,6 +417,20 @@ function showDetails(item) {
   detail.classList.add('open');
   detail.setAttribute('aria-hidden', 'false');
   detail.querySelector('.detail-close').addEventListener('click', closeDetail);
+  if (imageList.length > 1) {
+    let imageIndex = 0;
+    const galleryImage = detail.querySelector('[data-gallery-image]');
+    const galleryCount = detail.querySelector('[data-gallery-count]');
+    const showGalleryImage = direction => {
+      imageIndex = (imageIndex + direction + imageList.length) % imageList.length;
+      galleryImage.src = imageList[imageIndex];
+      galleryCount.textContent = `${imageIndex + 1} / ${imageList.length}`;
+    };
+    detail.querySelector('[data-gallery-prev]').addEventListener('click', () => showGalleryImage(-1));
+    detail.querySelector('[data-gallery-next]').addEventListener('click', () => showGalleryImage(1));
+  } else {
+    detail.querySelectorAll('.detail-gallery-button').forEach(button => button.hidden = true);
+  }
   detail.querySelector('[data-filter-country]').addEventListener('click', () => {
     const countrySelect = document.getElementById('country');
     const option = [...countrySelect.options].find(option => option.value === item.country && !option.disabled);
