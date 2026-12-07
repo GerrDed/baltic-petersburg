@@ -22,7 +22,8 @@
         "images/objects/est001_1.jpg",
         "images/objects/est001_2.jpg",
         "images/objects/est001_3.jpg"
-      ]
+      ],
+      "address": "улица Декабристов, 54"
     },
     {
       "id": "est-002",
@@ -41,7 +42,8 @@
         "Тамби С. А. Эстонцы на Васильевском острове Санкт-Петербурга // Финно-угорский мир. 2019. № 1. С. 64–65. DOI: 10.15507/2076-2577.011.2019.01.061-072. https://doi.org/10.15507/2076-2577.011.2019.01.061-072",
         "Duke S. T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative. Nordic Journal of Educational History. 2000."
       ],
-      "images": []
+      "images": [],
+      "address": "17-я линия Васильевского острова, 26, кв. 9"
     },
     {
       "id": "est-003",
@@ -65,7 +67,8 @@
         "images/objects/est003_1.jpg",
         "images/objects/est003_2.jpg",
         "images/objects/est003_3.jpg"
-      ]
+      ],
+      "address": "проспект Римского-Корсакова, 24"
     },
     {
       "id": "est-004",
@@ -111,7 +114,8 @@
       "images": [
         "images/objects/est005_1.jpg",
         "images/objects/est005_2.jpg"
-      ]
+      ],
+      "address": "2-я линия Васильевского острова, 43"
     },
     {
       "id": "est-006",
@@ -132,7 +136,8 @@
       ],
       "images": [
         "images/objects/est006_1.jpg?v=2"
-      ]
+      ],
+      "address": "Большой проспект Васильевского острова, 55"
     },
     {
       "id": "est-007",
