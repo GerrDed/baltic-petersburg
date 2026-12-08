@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Универсальный редактор геопривязки</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;color:#243442;background:#f3f5f7}.head{background:#172b3b;color:white;padding:16px 22px}.head h1{font-size:20px;margin:0 0 5px}.head p{margin:0;color:#d2dde5;font-size:13px}main{max-width:1500px;margin:auto;padding:14px}.intro{background:#fff8e8;border:1px solid #ecd8a9;border-radius:7px;padding:10px 13px;margin-bottom:12px;line-height:1.45}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:white;border:1px solid #d8e0e6;border-radius:8px;padding:10px 12px;margin-bottom:12px}.control{display:flex;gap:7px;align-items:center;font-size:12px;color:#405260}.control input[type=range]{width:115px}button{border:0;border-radius:6px;padding:9px 12px;background:#245b79;color:white;font-weight:600;cursor:pointer}button.alt{background:#e5ebef;color:#243442}button:disabled{opacity:.45}.readout{font-size:12px;color:#60717e;margin-left:auto}.mapbox{height:calc(100vh - 270px);min-height:500px;position:relative;border:1px solid #cbd5dc;border-radius:8px;overflow:hidden;background:#dce4e8}.map{position:absolute;inset:0}.historic{position:absolute;left:50%;top:50%;width: min(78vw,1100px);height:auto;max-width:none;transform-origin:center center;opacity:.55;cursor:grab;user-select:none;touch-action:none;z-index:5;box-shadow:0 2px 10px #0003}.historic.dragging{cursor:grabbing}.pinlayer{position:absolute;inset:0;pointer-events:none;z-index:8}.pin{position:absolute;width:24px;height:24px;border-radius:50%;background:#c43e35;color:white;border:2px solid white;text-align:center;line-height:20px;font-size:12px;font-weight:bold;transform:translate(-50%,-50%);box-shadow:0 1px 5px #333}.legend{position:absolute;z-index:10;left:10px;bottom:10px;background:#fffE;padding:7px 10px;border-radius:5px;font-size:11px;color:#394b58;box-shadow:0 1px 5px #0002}.maphint{position:absolute;z-index:10;right:10px;top:10px;background:#fffE;padding:7px 10px;border-radius:5px;font-size:11px;color:#394b58}.points{margin-top:12px;background:white;border:1px solid #d8e0e6;border-radius:8px;padding:12px}.points h3{margin:0 0 8px;font-size:14px}.pointrow{display:flex;gap:7px;flex-wrap:wrap}.chip{background:#edf2f5;border-radius:5px;padding:6px 8px;font-size:11px;color:#455866}.muted{color:#71808a;font-size:12px}.filelabel{background:#e5ebef;color:#243442;padding:9px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:12px}
+@media(max-width:750px){.mapbox{height:65vh;min-height:420px}.historic{width:95vw}.readout{width:100%;margin-left:0}}
+</style></head>
+<body><header class="head"><h1>Редактор геопривязки исторических карт</h1><p id="mapTitle">Загрузите историческую карту, чтобы начать работу</p></header>
+<main>
+<div class="intro"><b>Работа:</b> перетаскивай исторический план мышью. Масштаб и поворот настраиваются ползунками. Современная карта остаётся самостоятельной подложкой OpenStreetMap. Когда совместишь ориентиры, включи добавление контрольных точек и отмечай характерные места на современной карте — редактор сохранит их координаты и соответствующие пиксели загруженного изображения.</div>
+<div class="controls">
+<label class="control">Масштаб <input id="scale" type="range" min="3" max="25" step="0.1" value="9"><span id="scaleVal">1.00×</span></label>
+<label class="control">Поворот <input id="rotate" type="range" min="-30" max="30" step="0.1" value="0"><span id="rotateVal">0°</span></label>
+<label class="control">Прозрачность <input id="opacity" type="range" min="10" max="100" step="1" value="55"><span id="opacityVal">55%</span></label>
+<button id="addPoint" class="alt">Добавлять контрольные точки: выкл.</button>
+<button id="undo" class="alt" disabled>Убрать последнюю точку</button>
+<button id="reset" class="alt">Сбросить положение</button>
+<label class="filelabel">Открыть историческую карту<input id="imageFile" type="file" accept="image/*" hidden></label>
+<button id="save">Скачать параметры JSON</button>
+<label class="filelabel">Загрузить JSON<input id="load" type="file" accept=".json,application/json" hidden></label>
+<span class="readout" id="status">Загружаю исторический план…</span>
+</div>
+<div class="mapbox" id="mapbox">
+<div id="map" class="map"></div>
+<img id="historic" class="historic" draggable="false" alt="Загруженная историческая карта">
+<div id="pinlayer" class="pinlayer"></div>
+<div class="legend">Подложка: OpenStreetMap · Исторический план — полупрозрачный верхний слой</div>
+<div class="maphint">Перетаскивай план за любое место</div>
+</div>
+<div class="points"><h3>Контрольные точки: <span id="count">0</span></h3><div id="pointList" class="pointrow"><span class="muted">Включи режим добавления и отметь ориентиры на карте</span></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), mapbox=$('mapbox'), img=$('historic');
+const map=new ol.Map({target:'map',layers:[new ol.layer.Tile({source:new ol.source.OSM()})],view:new ol.View({center:ol.proj.fromLonLat([30.3141,59.9386]),zoom:12})});
+let anchor=map.getView().getCenter().slice(), scale=9, angle=0, opacity=.55, addMode=false, points=[], dragging=false, dragStart=null, mapTitle='Новая историческая карта', currentObjectUrl=null, sourceFileName='';
+const defaultState=()=>({anchor:map.getView().getCenter().slice(),scale:9,angle:0,opacity:.55});
+function updateOverlay(){
+ if(!img.naturalWidth)return;
+ const pixel=map.getPixelFromCoordinate(anchor), res=map.getView().getResolution();
+ img.style.left=pixel[0]+'px';img.style.top=pixel[1]+'px';
+ img.style.width=img.naturalWidth+'px';
+ img.style.transform='translate(-50%,-50%) rotate('+angle+'deg) scale('+(scale/res)+')';
+ img.style.opacity=opacity;
+ $('scale').value=scale;$('scaleVal').textContent=scale.toFixed(2)+'×';
+ $('rotate').value=angle;$('rotateVal').textContent=angle.toFixed(1)+'°';
+ $('opacity').value=Math.round(opacity*100);$('opacityVal').textContent=Math.round(opacity*100)+'%';
+ renderPins();
+}
+function renderPins(){
+ $('pinlayer').innerHTML='';
+ points.forEach((p,i)=>{const px=map.getPixelFromCoordinate(p.coord);const el=document.createElement('div');el.className='pin';el.textContent=i+1;el.style.left=px[0]+'px';el.style.top=px[1]+'px';$('pinlayer').appendChild(el);});
+ $('count').textContent=points.length;$('undo').disabled=!points.length;
+ $('pointList').innerHTML=points.length?points.map((p,i)=>'<span class="chip">'+(i+1)+'. '+p.lon.toFixed(6)+', '+p.lat.toFixed(6)+' · пиксель плана '+Math.round(p.imagePixel[0])+', '+Math.round(p.imagePixel[1])+'</span>').join(''):'<span class="muted">Пока точек нет</span>';
+}
+function imagePixelFromCoordinate(coord){
+ const dx=(coord[0]-anchor[0])/scale, dy=(coord[1]-anchor[1])/scale;
+ const c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180);
+ const localX=c*dx-s*dy, localY=s*dx+c*dy;
+ return [img.naturalWidth/2+localX,img.naturalHeight/2-localY];
+}
+function save(){
+ if(!img.naturalWidth){$('status').textContent='Сначала загрузите историческую карту';return;}
+ const c=ol.proj.toLonLat(anchor);
+ const data={title:mapTitle,source_file:sourceFileName,base_layer:'OpenStreetMap',projection:'EPSG:3857',anchor_lonlat:c,anchor_projected:anchor,scale_m_per_image_pixel:scale,rotation_degrees:angle,opacity,image_size:[img.naturalWidth,img.naturalHeight],control_points:points.map(p=>({map_lonlat:[p.lon,p.lat],map_projected:p.coord,image_pixel:p.imagePixel})),format_version:3,description:'Параметры ручного совмещения исторического изображения с современной картой'};
+ const a=document.createElement('a'),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download=(mapTitle.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,'-').replace(/^-|-$/g,'')||'historic-map')+'-overlay.json';a.click();URL.revokeObjectURL(a.href);
+}
+img.addEventListener('pointerdown',e=>{if(addMode)return;dragging=true;img.classList.add('dragging');img.setPointerCapture(e.pointerId);dragStart={x:e.clientX,y:e.clientY,anchor:anchor.slice()};map.getInteractions().forEach(i=>i.setActive(false));e.preventDefault();});
+img.addEventListener('pointermove',e=>{if(!dragging)return;const rect=map.getTargetElement().getBoundingClientRect();const p0=map.getPixelFromCoordinate(dragStart.anchor);const p=[p0[0]+(e.clientX-dragStart.x),p0[1]+(e.clientY-dragStart.y)];anchor=map.getCoordinateFromPixel(p);updateOverlay();});
+function endDrag(){if(!dragging)return;dragging=false;img.classList.remove('dragging');map.getInteractions().forEach(i=>i.setActive(true));}
+img.addEventListener('pointerup',endDrag);img.addEventListener('pointercancel',endDrag);
+$('scale').addEventListener('input',e=>{scale=Number(e.target.value);updateOverlay();});
+$('rotate').addEventListener('input',e=>{angle=Number(e.target.value);updateOverlay();});
+$('opacity').addEventListener('input',e=>{opacity=Number(e.target.value)/100;updateOverlay();});
+$('addPoint').onclick=()=>{addMode=!addMode;$('addPoint').textContent='Добавлять контрольные точки: '+(addMode?'вкл.':'выкл.');$('addPoint').classList.toggle('alt',!addMode);img.style.pointerEvents=addMode?'none':'auto';$('status').textContent=addMode?'Щёлкай по карте в местах совпадения ориентиров':'Режим точек выключен';};
+map.on('singleclick',e=>{if(!addMode)return;const lonlat=ol.proj.toLonLat(e.coordinate),ip=imagePixelFromCoordinate(e.coordinate);points.push({coord:e.coordinate.slice(),lon:lonlat[0],lat:lonlat[1],imagePixel:ip});renderPins();});
+$('undo').onclick=()=>{points.pop();renderPins();};
+$('reset').onclick=()=>{const d=defaultState();anchor=d.anchor;scale=d.scale;angle=d.angle;opacity=d.opacity;points=[];updateOverlay();$('status').textContent='Положение сброшено';};
+$('save').onclick=save;
+$('imageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){$('status').textContent='Выбери файл изображения';return;}if(currentObjectUrl)URL.revokeObjectURL(currentObjectUrl);currentObjectUrl=URL.createObjectURL(f);sourceFileName=f.name;mapTitle=f.name.replace(/\.[^.]+$/,'');$('mapTitle').textContent=mapTitle;img.alt=mapTitle;points=[];anchor=map.getView().getCenter().slice();scale=9;angle=0;opacity=.55;img.onload=()=>{updateOverlay();$('status').textContent='Загружена карта: '+f.name+' · '+img.naturalWidth+' × '+img.naturalHeight+' px';};img.src=currentObjectUrl;};
+$('load').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());anchor=d.anchor_projected||ol.proj.fromLonLat(d.anchor_lonlat);scale=d.scale_m_per_image_pixel;angle=d.rotation_degrees;opacity=d.opacity??.55;if(d.title){mapTitle=d.title;$('mapTitle').textContent=mapTitle;}if(d.source_file)sourceFileName=d.source_file;points=(d.control_points||[]).map(p=>{const ll=p.map_lonlat;return {coord:p.map_projected||ol.proj.fromLonLat(ll),lon:ll[0],lat:ll[1],imagePixel:p.image_pixel};});updateOverlay();$('status').textContent='Параметры загружены';}catch(err){$('status').textContent='Ошибка чтения JSON: '+err.message;}};
+map.getView().on('change:resolution',updateOverlay);map.getView().on('change:center',updateOverlay);map.on('moveend',updateOverlay);
+img.onload=()=>{updateOverlay();$('status').textContent='Исторический план загружен · современная карта — OSM';};
+$('status').textContent='Загрузите историческую карту с компьютера, чтобы начать работу';
+})();
+</script></body></html>
