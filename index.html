@@ -611,6 +611,37 @@ map.on('singleclick', event => {
   if (!clusterFeature) return;
   const members = clusterFeature.get('features') || [];
   if (members.length > 1) {
+    const firstCoordinate = members[0].getGeometry().getCoordinates();
+    const sameLocation = members.every(member => {
+      const coordinate = member.getGeometry().getCoordinates();
+      return Math.abs(coordinate[0] - firstCoordinate[0]) < 0.5 &&
+        Math.abs(coordinate[1] - firstCoordinate[1]) < 0.5;
+    });
+    if (sameLocation) {
+      const coincidentItems = members
+        .map(feature => allObjects.find(object => object.id === feature.get('id')))
+        .filter(Boolean);
+      detail.innerHTML = `
+        <article class="detail-card">
+          <button class="detail-close" type="button" aria-label="Закрыть карточку" title="Закрыть">✕</button>
+          <h2>Несколько объектов по одному адресу</h2>
+          <p class="hint">Выбери карточку, которую хочешь открыть:</p>
+          <div class="related-object-links">
+            ${coincidentItems.map(item => `<button class="tag tag-button" type="button" data-coincident-object="${escapeHtml(item.id)}">${escapeHtml(item.name)}</button>`).join('')}
+          </div>
+        </article>`;
+      detail.classList.add('open');
+      detail.setAttribute('aria-hidden', 'false');
+      detail.querySelector('.detail-close').addEventListener('click', closeDetail);
+      detail.querySelectorAll('[data-coincident-object]').forEach(button => {
+        button.addEventListener('click', () => {
+          const item = coincidentItems.find(object => object.id === button.dataset.coincidentObject);
+          const feature = members.find(member => member.get('id') === button.dataset.coincidentObject);
+          if (item && feature) selectObject(item, feature);
+        });
+      });
+      return;
+    }
     const extent = ol.extent.createEmpty();
     members.forEach(member => ol.extent.extend(extent, member.getGeometry().getExtent()));
     const view = map.getView();
