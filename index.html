@@ -39,7 +39,11 @@ body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--sa
 .tag-button { border:0; cursor:pointer; font:inherit; }
 .tag-button:hover { background:#dce8ec; color:#203e4a; }
 .related-object-links { display:flex; flex-direction:column; align-items:flex-start; gap:7px; margin:8px 0 16px; }
-.related-object-links .tag-button { max-width:100%; text-align:left; white-space:normal; line-height:1.4; }
+.related-object-links .tag-button { max-width:100%; display:flex; align-items:center; gap:9px; text-align:left; white-space:normal; line-height:1.4; }
+.related-object-symbol { display:inline-block; width:13px; height:13px; flex:0 0 13px; background:var(--symbol-color,#60717a); border:2px solid #fff; box-shadow:0 0 0 1px #9ba8ae; }
+.related-object-symbol.person { border-radius:50%; }
+.related-object-symbol.organization { border-radius:1px; transform:rotate(45deg) scale(.86); }
+.related-object-symbol.event { width:0; height:0; flex:0 0 0; background:transparent; border:0; border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:13px solid var(--symbol-color,#60717a); box-shadow:none; }
 .detail-filter-label { display:block; margin:12px 0 6px; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
 .sidebar section { margin-bottom:25px; }
 .sidebar section > h2 { margin:0 0 12px; font-family:var(--serif); font-size:23px; line-height:1.05; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
@@ -279,6 +283,13 @@ const { fromLonLat } = ol.proj;
 const categoryNames = { economic: 'Экономический', cultural: 'Культурный', military: 'Военный' };
 const typeNames = { person: 'Персоналия', event: 'Событие', organization: 'Организация' };
 const categoryColors = { economic: '#39936b', cultural: '#3986b7', military: '#b94b45' };
+
+function objectTypeSymbol(item) {
+  const shape = item.type === 'organization' ? 'organization' :
+    item.type === 'event' ? 'event' : 'person';
+  const color = categoryColors[item.category] || '#60717a';
+  return `<span class="related-object-symbol ${shape}" style="--symbol-color:${color}" aria-hidden="true"></span>`;
+}
 
 const markerSource = new VectorSource();
 const clusterSource = new Cluster({ distance: 36, minDistance: 12, source: markerSource });
@@ -580,7 +591,7 @@ map.on('singleclick', event => {
           <h2>Несколько объектов по одному адресу</h2>
           <p class="hint">Выбери карточку, которую хочешь открыть:</p>
           <div class="related-object-links">
-            ${coincidentItems.map(item => `<button class="tag tag-button" type="button" data-coincident-object="${escapeHtml(item.id)}">${escapeHtml(item.name)}</button>`).join('')}
+            ${coincidentItems.map(item => `<button class="tag tag-button" type="button" data-coincident-object="${escapeHtml(item.id)}">${objectTypeSymbol(item)}<span>${escapeHtml(item.name)}</span></button>`).join('')}
           </div>
         </article>`;
       detail.classList.add('open');
