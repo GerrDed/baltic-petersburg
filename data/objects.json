@@ -702,7 +702,9 @@
       "sources": [
         "Шотман А. В. Записки старого большевика. 4-е изд. Л.: Лениздат, 1983. С. 90–91. https://ru.djvu.online/file/HGnxlDhVE92UY"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_033.jpg"
+      ]
     },
     {
       "id": "est-034",
@@ -721,7 +723,10 @@
       "sources": [
         "Дан Ф. И. Два года скитаний. Воспоминания лидера российского меньшевизма. 1919–1921. Берлин, 1922. С. 109–110. https://ru.djvu.online/file/stDuheBb6vZ3P"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_034_1.jpg",
+        "images/objects/est_034_2.jpg"
+      ]
     },
     {
       "id": "est-035",
@@ -760,7 +765,10 @@
         "Центральный государственный исторический архив Санкт-Петербурга. Ф. 1290. Сестрорецкий оружейный завод. Архивная опись и описание фонда: https://spbarchives.ru/infres/-/archive/cgia/1290",
         "Иванова Н. Л. История малой Родины – Сестрорецк. С. 28 и далее. https://stkmosina.ru/turafen/uploads/2025/04/%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F-%D0%A1%D0%B5%D1%81%D1%82%D1%80%D0%BE%D1%80%D0%B5%D1%86%D0%BA%D0%B0.pdf"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_036_1.jpg",
+        "images/objects/est_036_2.jpg"
+      ]
     },
     {
       "id": "est-037",
@@ -780,7 +788,9 @@
         "ИЗВЕСТНЫЕ ПЕТЕРБУРЖЦЫ. Биографический сборник. С. 112–113 (сведения о квартировании лейб-гвардии Финляндского полка и адресах казарм). https://institutspb.ru/pdf/heritage/НАСЛЕДНИКИ_24.pdf#page=113",
         "Национальная библиотека России. Историческая справка о казармах лейб-гвардии Финляндского полка (сноска к биографическому материалу). https://nlr.ru/nlr_visit/dep/artupload/media/article/RA1199/NA107897.pdf#page=29"
       ],
-      "images": [],
+      "images": [
+        "images/objects/est_037.jpg"
+      ],
       "address": "20-я линия ВО, дом 1"
     },
     {
@@ -800,7 +810,9 @@
         "Kröönström, Mati. Eestlased Vene armee kaardiväe polkudes 1914–1916 // Tuna. 2022. № 1. Lk. 69–86. https://tuna.ra.ee/eestlased-vene-armee-kaardivae-polkudes-1914-1916-lk-69-86/",
         "КГИОП Санкт-Петербурга. Акт государственной историко-культурной экспертизы объекта культурного наследия федерального значения «Казармы Гренадерского полка». 2009. С. 34 и далее. https://www.saintcapybaras.com/Home/GetStateExamination/21695?page=188#page=34"
       ],
-      "images": [],
+      "images": [
+        "images/objects/est_038.jpg"
+      ],
       "address": "Петроградская набережная, 44"
     },
     {
@@ -821,7 +833,9 @@
         "Энциклопедия Санкт-Петербурга. Казармы лейб-гвардии Преображенского полка (история казарменного комплекса и адреса).",
         "Комитет по государственному контролю, использованию и охране памятников истории и культуры Санкт-Петербурга. Сведения об объекте культурного наследия «Казармы лейб-гвардии Преображенского полка»."
       ],
-      "images": [],
+      "images": [
+        "images/objects/est_039.jpg"
+      ],
       "address": "Кирочная улица, 31"
     },
     {
@@ -843,7 +857,9 @@
         "Visuotinė lietuvių enciklopedija. Johan Laidoner. https://www.vle.lt/straipsnis/johan-laidoner/",
         "Baltic Defence College. The Baltic Defence College syndicate “Laidoner” celebrated the birthday of Gen. Johan Laidoner. 27.04.2021. https://baltdefcol.org/news/the-baltic-defence-college-syndicate-ldquo-laidoner-rdquo-celebrated-the-birthday-of-gen-johan-la"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_040.jpg"
+      ]
     },
     {
       "id": "est-041",
@@ -864,7 +880,9 @@
         "Lääne Elu. Kindralmajor Andres Larka 135. 05.03.2014. https://online.le.ee/2014/03/05/83161/",
         "Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees aastail 1901–1918 // Eesti Sõjaajaloo Aastaraamat. 2020. https://publications.tlu.ee/index.php/eymh/article/download/454/338"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_041.jpg"
+      ]
     },
     {
       "id": "est-042",
@@ -885,26 +903,9 @@
         "Tõrva vald. Kindralmajor Jaan Sootsi sünnist möödub 146 aastat. 13.03.2026. https://kov.torva.ee/uudised/kindralmajor-jaan-sootsi-sunnist-moodub-146-aastat",
         "Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees aastail 1901–1918 // Eesti Sõjaajaloo Aastaraamat. 2020. https://publications.tlu.ee/index.php/eymh/article/download/454/338"
       ],
-      "images": []
-    },
-    {
-      "id": "est-043",
-      "name": "Якоб Пююль",
-      "country": "Estonia",
-      "category": "military",
-      "type": "person",
-      "year_start": 1913,
-      "year_end": 1913,
-      "coordinates": [
-        59.939711140862634,
-        30.37549303294016
-      ],
-      "address": "Суворовский проспект, 32 (Николаевская академия Генерального штаба; ныне Военный университет связи)",
-      "description": "Якоб Пююль — офицер эстонского происхождения, окончивший Николаевскую академию Генерального штаба в Петербурге в 1913 году. По данным исследования Матти Кроёнстрёма, он относился к числу немногих эстонцев, получивших высшее военное образование в Российской империи до Первой мировой войны. Автор также отмечает, что Пююль происходил из городского сословия. Даты жизни и подробности дальнейшей службы в использованном источнике не установлены.",
-      "sources": [
-        "Kröönström, Mati. Tsaariaarmees teeninud eesti soost kaadriohvitseride sotsiaalsest päritolust // Ajalooline Ajakiri. 2000. Nr. 3 (110). Lk. 43–50. https://dspace.ut.ee/bitstream/10062/55041/1/ajalooline_ajakiri_3_2000_ocr.pdf"
-      ],
-      "images": []
+      "images": [
+        "images/objects/est_042.jpg"
+      ]
     },
     {
       "id": "est-044",
@@ -925,7 +926,9 @@
         "Tõrva vald. Kindralleitnant Paul-Adolf Lille sünnist möödub 144 aastat. 2025. https://kov.torva.ee/uudised/kindralleitnant-paul-adolf-lille-sunnist-moodub-144-aastat",
         "Eesti ohvitserid. Paul Adolf Lill (25.01.1882–13.05.1942). https://www.rindeleht.ee/eesti-ohvitserid/"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_044.jpg"
+      ]
     }
   ]
 }
