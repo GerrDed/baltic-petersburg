@@ -498,7 +498,7 @@ function renderProjectSources() {
     { title: 'Опубликованные источники и периодика', test: entry =>
       /(Peterburi Teataja|Pealinna Teataja|Eesti Spordileht|Vaba Eestlane|Postimees|Eesti Kirik|мемуар|воспоминан|записки|отч[её]т|каталог книжного магазина|Maapäev 100|Eesti rahva lugu)/i.test(entry) },
     { title: 'Исследования и научная литература', test: entry =>
-      /(\/\/|Tallinn:|СПб\.:|Л\.:|Helsinki:|Turku:|Tartu:|Eesti Sõjaajaloo Aastaraamat|Nordost-Archiv|Quaestio Rossica|Финно-угорский мир|Труды Санкт-Петербургского государственного института культуры|Молодой уч[её]ный|Известия МГТУ|Этническая группа|Этническая диаспора)/i.test(entry) },
+      /(\s\/\/\s|Tallinn:|СПб\.:|Л\.:|Helsinki:|Turku:|Tartu:|Eesti Sõjaajaloo Aastaraamat|Nordost-Archiv|Quaestio Rossica|Финно-угорский мир|Труды Санкт-Петербургского государственного института культуры|Молодой уч[её]ный|Известия МГТУ|Этническая группа|Этническая диаспора)/i.test(entry) },
     { title: 'Архивные, справочные и электронные ресурсы', test: () => true }
   ];
 
