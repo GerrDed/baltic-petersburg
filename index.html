@@ -98,6 +98,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .empty-state p { font-size:13px; line-height:1.6; }
 .empty-icon { font-size:32px; color:#8ca5af; }
 .detail-card h2 { font-family:var(--serif); font-size:30px; font-weight:600; line-height:1.02; letter-spacing:-.015em; margin:0 0 10px; color:var(--ink); }
+    .detail-card h2 .lifespan { display:block; margin-top:5px; font-family:var(--sans); font-size:14px; font-weight:400; line-height:1.3; letter-spacing:0; color:var(--muted); }
 .meta { color:var(--muted); font-size:12px; line-height:1.5; margin-bottom:18px; font-variant-numeric:tabular-nums; }
 .detail-card p { font-size:14px; line-height:1.65; }
 .detail-card h3 { font-family:var(--sans); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); margin:23px 0 8px; }
@@ -159,16 +160,9 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
     <div class="about-panel">
       <div class="about-head"><h2 id="sourcesTitle">Источники</h2><button class="about-close" data-dialog-close type="button" aria-label="Закрыть">✕</button></div>
       <p>Атлас строится на сочетании архивных документов, опубликованных источников, научных исследований и справочных материалов. Для каждого объекта в карточке приводятся использованные источники и литература; по мере развития проекта библиографические записи будут уточняться и дополняться ссылками на цифровые копии.</p>
-      <h3>Основная исследовательская литература</h3>
-      <ul>
-        <li>Pullat, Raimo. <em>Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani.</em> Tallinn: Eesti Raamat, 1981.</li>
-        <li>Pullat, Raimo. <em>Lootuste linn Peterburi ja eesti haritlaskonna kujunemine kuni 1917.</em> Tallinn: Estopol, 2004.</li>
-        <li>Мусаев В. И. <em>Эстонская диаспора на Северо-Западе России во второй половине XIX — первой половине XX в.</em> СПб.: Нестор, 2009.</li>
-        <li>Юхнёва Н. В. <em>Этнический состав и этносоциальная структура населения Петербурга, вторая половина XIX — начало XX в.: статистический анализ.</em> Л.: Наука, 1984.</li>
-        <li>Тамби С. А. «Эстонцы на Васильевском острове Санкт-Петербурга» // <em>Финно-угорский мир.</em> 2019. № 1. С. 61–72.</li>
-        <li>Костромин К. «Православные эстонцы в Петербургской губернии: судьба диаспоры в автохтонном окружении» // <em>Quaestio Rossica.</em> 2024. Т. 12, № 1. С. 146–159.</li>
-        <li>Duke, S. T. “Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative.”</li>
-      </ul>
+      <h3>Эстония</h3>
+      <p>Общий перечень источников и литературы, указанных в карточках эстонского раздела. Повторяющиеся библиографические записи объединены.</p>
+      <ul id="projectSourcesList"><li>Список загружается вместе с данными атласа…</li></ul>
       <h3>Принципы отбора</h3>
       <p>Мы отдаём предпочтение академическим публикациям, архивным материалам и источникам, позволяющим проверить конкретные сведения: даты, адреса, состав участников и историю учреждений. Популярные публикации и справочные сайты используются как ориентиры и требуют дополнительной проверки.</p>
       <p class="hint">Список предварительный. Библиография будет расширяться вместе с наполнением атласа; наличие записи в списке не означает, что каждый источник использован для каждой карточки.</p>
@@ -433,6 +427,21 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
 }
 
+function renderProjectSources() {
+  const list = document.getElementById('projectSourcesList');
+  if (!list) return;
+  const entries = [...new Set(allObjects.flatMap(item => Array.isArray(item.sources) ? item.sources : []).filter(Boolean))];
+  const base = [
+    'Pullat, Raimo. Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani. Tallinn: Eesti Raamat, 1981.',
+    'Pullat, Raimo. Lootuste linn Peterburi ja eesti haritlaskonna kujunemine kuni 1917. Tallinn: Estopol, 2004.',
+    'Мусаев В. И. Эстонская диаспора на Северо-Западе России во второй половине XIX — первой половине XX в. СПб.: Нестор, 2009.',
+    'Юхнёва Н. В. Этнический состав и этносоциальная структура населения Петербурга, вторая половина XIX — начало XX в.: статистический анализ. Л.: Наука, 1984.',
+    'Duke, S. T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative. Nordic Journal of Educational History. 2000.'
+  ];
+  const all = [...new Set([...base, ...entries])].sort((a, b) => a.localeCompare(b, 'ru'));
+  list.innerHTML = all.map(entry => '<li>' + escapeHtml(entry) + '</li>').join('');
+}
+
 function showDetails(item) {
   const sources = (item.sources || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
   const imageList = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
@@ -447,7 +456,7 @@ function showDetails(item) {
   detail.innerHTML = `
     <article class="detail-card">
       <button class="detail-close" type="button" aria-label="Закрыть карточку" title="Закрыть">✕</button>
-      <h2>${escapeHtml(item.name)}</h2>
+      <h2>${escapeHtml(item.name)}${item.lifespan ? `<span class="lifespan">(${escapeHtml(item.lifespan)})</span>` : ''} </h2>
       ${gallery}
       <div class="meta">${typeNames[item.type] || item.type} · ${categoryNames[item.category] || item.category}<br>
       ${item.year_start}${item.year_end !== item.year_start ? '–' + item.year_end : ''}</div>
@@ -649,6 +658,7 @@ async function start() {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
     allObjects = data.objects || [];
+    renderProjectSources();
     render();
   } catch (error) {
     console.error('Не удалось загрузить data/objects.json:', error);
