@@ -454,7 +454,7 @@
       "description": "Фердинанд Видеман — лингвист, академик Петербургской академии наук, один из крупнейших исследователей эстонского языка XIX века. До переезда в Петербург он преподавал в гимназиях Митавы и Ревеля. В 1857 году получил назначение в Академию наук и переехал в столицу.\n\nГлавным его трудом стал фундаментальный эстонско-немецкий словарь, опубликованный в 1869 году. Видеман также подготовил грамматические исследования эстонского языка, надолго ставшие важной научной основой его изучения. Указан адрес Академии наук, где он работал; домашний адрес не установлен.",
       "sources": [
         "Эстонский словарь биографий / Eesti biograafiline andmebaas ISIK. Биографическая статья о Ferdinand Johann Wiedemann.",
-        "ИНИОН РАН. Биографические материалы о Фердинанде Видемане.",
+        "Emakeele Selts. Peterburi patrioodid: biograafilised andmed Ferdinand Johann Wiedemanni (1805–1887), Anton Schiefneri (1817–1879), Cornelius Laalandi (1824–1891) ja Johann Köleri (1826–1899) kohta. https://www.emakeeleselts.ee/yritused/Peterburi.htm",
         "Наследие ИНИОН РАН. Видеман Фердинанд Иванович (1805–1887). https://rsh.inion.ru/persons/details/1767/"
       ],
       "images": [
@@ -477,7 +477,7 @@
       "address": "Набережная Лейтенанта Шмидта, 1, казённая квартира № 2 (Академия наук)",
       "description": "Франц Антон Шифнер — филолог, этнограф и академик, изучавший тибетский, финно-угорские и другие языки, а также эпос и фольклор народов Российской империи. После окончания Петербургского университета и учёбы в Берлине он вернулся в столицу в 1843 году и преподавал в Первой Санкт-Петербургской гимназии.\n\nС 1848 года Шифнер служил в библиотеке Академии наук, позднее возглавил её второе отделение. Он внёс значительный вклад в изучение языков и фольклора народов Прибалтики и Сибири. Жил в казённой квартире № 2 в здании Академии наук.",
       "sources": [
-        "Институт восточных рукописей РАН. Биографические материалы о Franz Anton Schiefner.",
+        "Deutsche Biographie. Schiefner, Franz Anton von (1817–1879). https://www.deutsche-biographie.de/sfz111960.html",
         "Русский биографический словарь. Биографическая статья о Шифнере.",
         "Deutsche Biographie. Schiefner, Franz Anton von (1817–1879). https://www.deutsche-biographie.de/sfz111960.html"
       ],
@@ -549,8 +549,8 @@
       "address": "Улица Правды, 11 / Социалистическая улица, 7 (адреса Первой классической гимназии)",
       "description": "Карл Роберт Якобсон — педагог, публицист и один из наиболее влиятельных деятелей эстонского национального движения. В Петербурге он работал учителем и домашним преподавателем, преподавал немецкий язык и литературу. В 1864 году сдал экзамен на право преподавания в гимназиях при Петербургском университете.\n\nВ Петербурге сформировались многие взгляды Якобсона, позднее определившие его общественную и политическую деятельность. Он стал одним из лидеров радикального направления эстонского национального движения, выступал за реформу образования и расширение прав эстонского населения, а впоследствии основал газету Sakala. Указаны адреса учебных заведений, связанные с его преподавательской деятельностью, а не подтверждённое место жительства.",
       "sources": [
-        "Estonian Writers’ Online Dictionary. Biographical entry: Carl Robert Jakobson.",
-        "Estonian Writers’ Online Dictionary. Carl Robert Jakobson (1841–1882). https://sisu.ut.ee/ewod/j/crjakobson/"
+        "Estonian Writers’ Online Dictionary. Carl Robert Jakobson (1841–1882). https://ewod.ut.ee/j/crjakobson/",
+        "Estonian Writers’ Online Dictionary. Carl Robert Jakobson (1841–1882). https://ewod.ut.ee/j/crjakobson/"
       ],
       "images": [
         "images/objects/est_024.jpg"
@@ -572,8 +572,8 @@
       "address": "Невский проспект, 20 (голландская реформатская церковь; место службы)",
       "description": "Йоханнес Каппель — органист, композитор и хоровой дирижёр, один из первых профессиональных эстонских музыкантов. Он приехал в Петербург в 1872 году, первоначально работал учителем в частном пансионе, а затем поступил в Петербургскую консерваторию. В 1881 году окончил её по классам органа и композиции.\n\nПосле окончания консерватории Каппель стал органистом при церкви голландского посольства. Он участвовал в музыкальной жизни эстонской общины, руководил хорами, сочинял песни и выпускал сборники хоровой музыки. Невский проспект, 20 — адрес места его службы, а не установленный домашний адрес; в 1907 году Каппель умер в Шёмберге, Вюртемберг.",
       "sources": [
-        "Eesti Muusika Infokeskus / Estonian Music Information Centre. Biographical entry: Johannes Kappel.",
-        "Eesti Muusika Infokeskus / Estonian Music Information Centre. Johannes Kappel (1855–1907). https://www.emic.ee/?action=view&id=122&lang=eng&method=biograafia&mid=58&sisu=heliloojad"
+        "Eesti Muusika Infokeskus. Johannes Kappel (1855–1907). https://www.emic.ee/?action=view&id=122&lang=eng&method=biograafia&mid=58&sisu=heliloojad",
+        "Eesti Muusika Infokeskus. Johannes Kappel (1855–1907). https://www.emic.ee/?action=view&id=122&lang=eng&method=biograafia&mid=58&sisu=heliloojad"
       ],
       "images": [
         "images/objects/est_025.jpg"
@@ -597,7 +597,7 @@
       "sources": [
         "Kunila Art Collection. Biographical materials on Amandus Adamson.",
         "Исследование о творчестве Амандуса Адамсона, подтверждающее переезд в Петербург в 1875 году.",
-        "Eesti Kunstimuuseum. Digitaalkogu: Amandus Adamson (1855–1929). https://digikogu.ekm.ee/authors/author_id-610"
+        "Enn Kunila Art Collection. Amandus Adamson (1855–1929). https://kunilaart.ee/en/artist/amandus-adamson/"
       ],
       "images": [
         "images/objects/est_026.jpg"
@@ -621,7 +621,7 @@
       "sources": [
         "«По петербургским адресам». Биографический очерк о Якобе Хурте.",
         "Тамби С. А. Эстонцы на Васильевском острове Санкт-Петербурга // Финно-угорский мир. 2019. № 1. С. 61–72.",
-        "Estonian Writers’ Online Dictionary. Jakob Hurt (1839–1907). https://sisu.ut.ee/ewod/et/h/jakob-hurt/"
+        "Estonian Writers’ Online Dictionary. Jakob Hurt (1839–1907). https://ewod.ut.ee/h/hurt/"
       ],
       "images": [
         "images/objects/est_027.jpg"
