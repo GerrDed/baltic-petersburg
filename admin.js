@@ -84,6 +84,7 @@
     fields('type').value = item.type || 'person';
     fields('year_start').value = item.year_start ?? '';
     fields('year_end').value = item.year_end ?? '';
+    fields('lifespan').value = item.lifespan || '';
     fields('latitude').value = item.coordinates?.[0] ?? '';
     fields('longitude').value = item.coordinates?.[1] ?? '';
     fields('description').value = item.description || '';
@@ -111,6 +112,7 @@
       type: fields('type').value,
       year_start: start,
       year_end: end,
+      lifespan: fields('lifespan').value.trim() || undefined,
       coordinates: [lat, lon],
       description: fields('description').value.trim(),
       sources: splitLines(fields('sources').value),
