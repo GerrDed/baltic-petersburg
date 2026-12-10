@@ -451,13 +451,13 @@ function renderProjectSources() {
       return 'Мелдре А., Реймо Т. Издательская деятельность эстонцев в Санкт-Петербурге до Второй мировой войны // Труды Санкт-Петербургского государственного института культуры. 2016. Т. 213. С. 124–133. https://spbgik.ru/upload/iblock/57d/gyrdoqqzwtt776alp8nu02rth0ffcj1i/213.pdf#page=124';
     }
     if (value.startsWith('Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees')) {
-      return 'Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees aastail 1901–1918 // Eesti Sõjaajaloo Aastaraamat. 2020. https://publications.tlu.ee/index.php/eymh/article/download/454/338';
+      return 'Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees aastail 1901–1918 // Eesti Sõjaajaloo Aastaraamat. 2011. Nr. 1. Lk. 308–344. https://publications.tlu.ee/index.php/eymh/article/download/454/338';
     }
     if (value.startsWith('Samoilov V. Peterburi Eesti seltside teatritegevus')) {
-      return 'Samoilov, V. Peterburi Eesti seltside teatritegevus 1873–1917. Tallinn: Eesti Raamat, 1991. С. 19–21.';
+      return 'Samoilov, V. Peterburi Eesti seltside teatritegevus 1873–1917. Tallinn: Eesti Raamat, 1991.';
     }
     if (value.startsWith('Peterburi Teataja. 30 апреля 1909. Реклама')) {
-      return 'Peterburi Teataja. Объявление книжного магазина „Ühiselu”. 30 апреля 1909. https://dea.digar.ee/?a=is&oid=pealinnateated19101020&type=staticpdf#page=4';
+      return 'Peterburi Teataja. 1909. Nr. 7. 30 апреля. С. 4. Объявление книжного магазина „Ühiselu”. https://dea.digar.ee/?a=is&oid=pealinnateated19101020&type=staticpdf#page=4';
     }
     if (value.startsWith('Ходанович В. И. «Пальма». Клуб ремесленников')) {
       return 'Ходанович В. И. «Пальма». Клуб ремесленников в Петербурге // Немцы в Санкт-Петербурге: биографический аспект. XVIII–XX вв. Вып. 11. СПб.: Kunstkamera, 2018. С. 161–163.';
@@ -490,7 +490,7 @@ function renderProjectSources() {
 
   const groups = [
     { title: 'Опубликованные источники и периодика', test: entry =>
-      /(Peterburi Teataja|Pealinna Teataja|Eesti Spordileht|Vaba Eestlane|Postimees|Eesti Kirik|мемуар|воспоминан|записки|отч[её]т|каталог книжного магазина|Maapäev 100|Eesti rahva lugu)/i.test(entry) },
+      /(Peterburi Teataja|Pealinna Teataja|Eesti Spordileht|Vaba Eestlane|Postimees|Eesti Kirik|Eesti Kirjandus|мемуар|воспоминан|записки|отч[её]т|каталог книжного магазина|Maapäev 100|Eesti rahva lugu)/i.test(entry) },
     { title: 'Исследования и научная литература', test: entry =>
       /(\s\/\/\s|Tallinn:|СПб\.:|Л\.:|Helsinki:|Turku:|Tartu:|Eesti Sõjaajaloo Aastaraamat|Nordost-Archiv|Quaestio Rossica|Финно-угорский мир|Труды Санкт-Петербургского государственного института культуры|Молодой уч[её]ный|Известия МГТУ|Этническая группа|Этническая диаспора)/i.test(entry) },
     { title: 'Архивные, справочные и электронные ресурсы', test: () => true }
