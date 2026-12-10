@@ -134,7 +134,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 .ol-control button { background:#fff !important; color:#263943 !important; border:1px solid #d5dfe2 !important; }
 .ol-control button:hover { background:#edf3f5 !important; }
 @media (max-width:950px) { .layout { grid-template-columns:220px minmax(0,1fr); } .detail { width:min(360px,calc(100vw - 220px)); } }
-@media (max-width:620px) { .layout { display:flex; flex-direction:column; height:auto; min-height:0; } .sidebar { order:2; border-right:0; } .map-area { order:1; height:65vh; min-height:420px; } .topbar { min-height:82px; height:auto; padding:13px 16px; align-items:flex-start; } .topbar h1 { font-size:34px; } .topbar p { max-width:270px; font-size:10px; } .top-actions { gap:6px; } .top-nav { gap:5px; } .about-button { padding:7px 8px; font-size:11px; } .status { display:none; } .detail { top:82px; width:min(380px,100vw); } }
+@media (max-width:620px) { .layout { display:flex; flex-direction:column; height:auto; min-height:0; } .sidebar { order:2; border-right:0; } .map-area { order:1; height:65vh; min-height:420px; } .topbar { min-height:82px; height:auto; padding:13px 16px; align-items:flex-start; } .topbar h1 { font-size:34px; } .topbar p { max-width:270px; font-size:10px; } .top-actions { gap:6px; } .top-nav { gap:5px; } .about-button { padding:7px 8px; font-size:11px; } .status { display:inline-flex; align-items:center; white-space:nowrap; } .detail { top:82px; width:min(380px,100vw); } }
   </style>
 </head>
 <body>
@@ -143,7 +143,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <h1>Балтийский Петербург</h1>
       <p>Исторический атлас связей Петербурга и Балтийского региона</p>
     </div>
-    <div class="top-actions"><nav class="top-nav" aria-label="Информация о проекте"><button class="about-button" id="aboutOpen" type="button">О проекте</button><button class="about-button" id="sourcesOpen" type="button">Источники</button><button class="about-button" id="helpOpen" type="button">Как пользоваться</button></nav></div>
+    <div class="top-actions"><nav class="top-nav" aria-label="Информация о проекте"><button class="about-button" id="aboutOpen" type="button">О проекте</button><button class="about-button" id="sourcesOpen" type="button">Источники</button><button class="about-button" id="helpOpen" type="button">Как пользоваться</button></nav><span class="status" aria-label="Статус проекта: открытая бета">ОТКРЫТАЯ БЕТА</span></div>
   </header>
 
   <section class="about-dialog" id="aboutDialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
@@ -151,6 +151,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <div class="about-head"><h2 id="aboutTitle">О проекте</h2><button class="about-close" id="aboutClose" type="button" aria-label="Закрыть">Закрыть ✕</button></div>
       <p><strong>«Балтийский Петербург»</strong> — интерактивный историко-географический атлас связей Петербурга со странами и регионами Балтийского пространства. На карте собраны персоналии, события, организации и исторические места, позволяющие изучать эти связи в пространстве и времени.</p>
       <p>Первый раздел атласа посвящён Эстонии. В дальнейшем проект предполагает расширение на другие страны Балтийского региона.</p>
+      <p><strong>Статус проекта:</strong> открытая бета. Атлас доступен для ознакомления и тестирования; содержание и отдельные элементы интерфейса продолжают развиваться. Даты, адреса и локализации некоторых объектов могут уточняться.</p>
       <h3>Источники и исторические тексты</h3>
       <p>Материалы атласа опираются на архивные документы, опубликованные источники, научные исследования и справочные издания. Исторические тексты подготовлены на основе проверяемых источников и проходят редакционную проверку и контроль создателя ресурса.</p>
       <h3>Использование нейросетей</h3>
