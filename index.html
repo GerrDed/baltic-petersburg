@@ -78,6 +78,9 @@ input[type=range] { width:100%; accent-color:var(--accent); }
 .legend-person { border-radius:50%; }
 .legend-organization { border-radius:1px; }
 .legend-event { width:0; height:0; flex:0 0 0; background:transparent; border:0; border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:13px solid #60717a; box-shadow:none; }
+.search-input { display:block; width:100%; margin:0 0 10px; padding:10px 11px; border:1px solid var(--line); border-radius:4px; background:#fff; color:var(--ink); font:400 13px var(--sans); }
+.search-input:focus { outline:2px solid #9bb4bf; outline-offset:1px; border-color:#718f9b; }
+.search-input::placeholder { color:#89949a; }
 .object-list { display:flex; flex-direction:column; gap:5px; }
 .object-item { border:1px solid var(--line); background:var(--panel); border-radius:4px; padding:10px 9px; text-align:left; cursor:pointer; color:var(--ink); }
 .object-item:hover,.object-item.active { border-color:#8ca5af; background:#f3f8fa; }
@@ -179,6 +182,8 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <p>Сейчас доступно направление «Эстония». Финляндия, Швеция и Латвия обозначены в списке как будущие разделы атласа.</p>
       <h3>Тематические слои и типы</h3>
       <p>В левой панели можно включать и выключать экономический, культурный и военный слои, а также фильтровать объекты по типу: персоналии, события и организации. Цвет маркера обозначает тему, форма — тип объекта.</p>
+      <h3>Поиск объектов</h3>
+      <p>Введите название, часть адреса или слово из описания в поле поиска над списком объектов. Поиск работает вместе с фильтрами по региону, тематике, типу и времени.</p>
       <h3>Карта и карточки</h3>
       <p>Нажмите на отдельный маркер, чтобы открыть карточку с описанием, датами и источниками. Нажатие на кластер приблизит карту к группе объектов. Всплывающая подпись при наведении показывает название объекта или число элементов в кластере. Карточку можно закрыть крестиком в её верхнем углу.</p>
       <h3>Фильтр по времени</h3>
@@ -234,6 +239,7 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
 
       <section>
         <h2>Объекты на карте</h2>
+        <input id="objectSearch" class="search-input" type="search" placeholder="Поиск по названию, адресу…" aria-label="Поиск объектов по названию, адресу или описанию" autocomplete="off">
         <div id="resultCount" class="count">Загрузка…</div>
         <div id="objectList" class="object-list"></div>
       </section>
@@ -391,6 +397,7 @@ const yearToInput = document.getElementById('yearTo');
 const yearLabel = document.getElementById('yearLabel');
 const objectList = document.getElementById('objectList');
 const resultCount = document.getElementById('resultCount');
+const objectSearch = document.getElementById('objectSearch');
 const detail = document.getElementById('detail');
 const imageViewer = document.getElementById('imageViewer');
 const imageViewerImage = document.getElementById('imageViewerImage');
@@ -548,10 +555,13 @@ function render() {
   const categories = checkedValues('.category');
   const types = checkedValues('.type');
   const country = document.getElementById('country').value;
-  const visible = allObjects.filter(item =>
-    item.country === country && categories.includes(item.category) && types.includes(item.type) &&
-    item.year_start <= yearTo && item.year_end >= yearFrom
-  );
+  const query = objectSearch.value.trim().toLocaleLowerCase('ru');
+  const visible = allObjects.filter(item => {
+    const matchesFilters = item.country === country && categories.includes(item.category) && types.includes(item.type) &&
+      item.year_start <= yearTo && item.year_end >= yearFrom;
+    const searchableText = [item.name, item.address, item.description, item.id].filter(Boolean).join(' ').toLocaleLowerCase('ru');
+    return matchesFilters && (!query || searchableText.includes(query));
+  });
   markerSource.clear();
   objectList.innerHTML = '';
   visible.forEach(item => {
@@ -696,6 +706,7 @@ yearToInput.addEventListener('input', () => {
   render();
 });
 document.getElementById('country').addEventListener('change', render);
+objectSearch.addEventListener('input', render);
 
 start();
 })();
