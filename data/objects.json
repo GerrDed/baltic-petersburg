@@ -950,7 +950,9 @@
         "Peterburi Teataja. 30 апреля 1909. Реклама книжного магазина „Ühiselu”, Офицерская улица, 5. https://dea.digar.ee/?a=is&oid=pealinnateated19101020&type=staticpdf#page=4",
         "Tõnu Riomar. Биографический очерк // Eesti Kirjandus. 1924. № 12. https://www.digar.ee/arhiiv/et/download/131297#page=11"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_045.jpg"
+      ]
     },
     {
       "id": "est-046",
@@ -971,7 +973,9 @@
         "Tõnu Riomar. Биографический очерк // Eesti Kirjandus. 1924. № 12. https://www.digar.ee/arhiiv/et/download/131297#page=11",
         "Peterburi Teataja. 30 апреля 1909. Реклама газеты и книжного магазина „Ühiselu”. https://dea.digar.ee/?a=is&oid=pealinnateated19101020&type=staticpdf#page=4"
       ],
-      "images": []
+      "images": [
+        "images/objects/est_046.jpg"
+      ]
     }
   ]
 }
