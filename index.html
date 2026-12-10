@@ -456,9 +456,6 @@ function renderProjectSources() {
     if (value.startsWith('Pullat, Raimo. Peterburi eestlased:')) { return 'Pullat, Raimo. Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani. Tallinn: Eesti Raamat, 1981. 64 lk. https://www.digar.ee/arhiiv/en/books/185435'; }\n    if (value.startsWith('Duke, Steven T. Finnish and Estonian Schools')) { return 'Duke, Steven T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative // Nordost-Archiv. N.F. Bd. 9. 2000. H. 1. S. 210–226. https://www.ikgn.de/_media/abhandlung_duke_steven_t_noa_band_9_2000-1_schools.pdf'; }\n    if (value.startsWith('Neumann, Wilhelm (Hrsg.). Lexikon baltischer Künstler')) { return 'Neumann, Wilhelm (Hrsg.). Lexikon baltischer Künstler. Riga: Jonck & Poliewsky, 1908. https://www.gutenberg.org/files/50628/50628-h/50628-h.htm'; }\n    if (value.startsWith('Старовойтова Г. В. Этническая группа')) { return 'Старовойтова Г. В. Этническая группа в современном советском городе: социологические очерки / отв. ред. К. В. Чистов; АН СССР, Институт этнографии им. Н. Н. Миклухо-Маклая. Л.: Наука, Ленинградское отделение, 1987. 174 с. https://imwerden.de/pdf/starovoytova_etnicheskaya_gruppa_v_sovremennom_gorode_1987__ocr.pdf#page=45'; }\n    if (value.startsWith('Eesti teatri biograafiline leksikon / koostajad')) { return 'Eesti teatri biograafiline leksikon / koostajad Kalju Haan, Heino Aassalu, Vilma Paalma. Tallinn: Eesti Entsüklopeediakirjastus, 2000. 848 lk. https://www.digar.ee/arhiiv/en/nlib-digar%3A979848'; }\n    if (value.startsWith('Samoilov V. Peterburi Eesti seltside teatritegevus')) {
       return 'Samoilov, V. Peterburi Eesti seltside teatritegevus 1873–1917. Tallinn: Eesti Raamat, 1991.';
     }
-    if (value.startsWith('Peterburi Teataja. 30 апреля 1909. Реклама')) {
-      return 'Peterburi Teataja. 1909. Nr. 7. 30 апреля. С. 4. Объявление книжного магазина „Ühiselu”. https://dea.digar.ee/?a=is&oid=pealinnateated19101020&type=staticpdf#page=4';
-    }
     if (value.startsWith('Ходанович В. И. «Пальма». Клуб ремесленников')) {
       return 'Ходанович В. И. «Пальма». Клуб ремесленников в Петербурге // Немцы в Санкт-Петербурге: биографический аспект. XVIII–XX вв. Вып. 11. СПб.: Kunstkamera, 2018. С. 161–163.';
     }
@@ -475,7 +472,6 @@ function renderProjectSources() {
   };
 
   const excluded = [
-    '«По петербургским адресам»',
     'Биографические материалы о Йохане Кёлере',
     'Исследование о творчестве Амандуса Адамсона',
     'Русский биографический словарь. Биографическая статья о Шифнере.',
