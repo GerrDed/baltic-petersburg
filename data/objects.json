@@ -23,7 +23,11 @@
         "images/objects/est001_2.jpg",
         "images/objects/est001_3.jpg"
       ],
-      "address": "улица Декабристов, 54"
+      "address": "улица Декабристов, 54",
+      "related_ids": [
+        "est-023",
+        "est-027"
+      ]
     },
     {
       "id": "est-002",
@@ -43,7 +47,10 @@
         "Duke S. T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative. Nordic Journal of Educational History. 2000."
       ],
       "images": [],
-      "address": "17-я линия Васильевского острова, 26, кв. 9"
+      "address": "17-я линия Васильевского острова, 26, кв. 9",
+      "related_ids": [
+        "est-015"
+      ]
     },
     {
       "id": "est-003",
@@ -285,6 +292,11 @@
       ],
       "images": [
         "images/objects/est_012.jpg"
+      ],
+      "related_ids": [
+        "est-018",
+        "est-019",
+        "est-024"
       ]
     },
     {
@@ -329,6 +341,9 @@
       ],
       "images": [
         "images/objects/est_014.jpg"
+      ],
+      "related_ids": [
+        "est-016"
       ]
     },
     {
@@ -349,7 +364,11 @@
         "Duke S. T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative. Nordic Journal of Educational History. 2000.",
         "Samoilov V. Peterburi Eesti seltside teatritegevus 1873–1917. Tallinn: Eesti Raamat, 1991."
       ],
-      "images": []
+      "images": [],
+      "related_ids": [
+        "est-002",
+        "est-016"
+      ]
     },
     {
       "id": "est-016",
@@ -370,6 +389,10 @@
       ],
       "images": [
         "images/objects/est_016.jpg"
+      ],
+      "related_ids": [
+        "est-015",
+        "est-014"
       ]
     },
     {
@@ -413,7 +436,10 @@
       "images": [
         "images/objects/est_018.jpg"
       ],
-      "lifespan": "1826–1899"
+      "lifespan": "1826–1899",
+      "related_ids": [
+        "est-012"
+      ]
     },
     {
       "id": "est-019",
@@ -436,7 +462,10 @@
       "images": [
         "images/objects/est_019.jpg"
       ],
-      "lifespan": "1806–1886"
+      "lifespan": "1806–1886",
+      "related_ids": [
+        "est-012"
+      ]
     },
     {
       "id": "est-020",
@@ -532,7 +561,10 @@
       "images": [
         "images/objects/est_023.webp"
       ],
-      "lifespan": "1824–1891"
+      "lifespan": "1824–1891",
+      "related_ids": [
+        "est-001"
+      ]
     },
     {
       "id": "est-024",
@@ -555,7 +587,10 @@
       "images": [
         "images/objects/est_024.jpg"
       ],
-      "lifespan": "1841–1882"
+      "lifespan": "1841–1882",
+      "related_ids": [
+        "est-012"
+      ]
     },
     {
       "id": "est-025",
@@ -626,7 +661,10 @@
       "images": [
         "images/objects/est_027.jpg"
       ],
-      "lifespan": "1839–1907"
+      "lifespan": "1839–1907",
+      "related_ids": [
+        "est-001"
+      ]
     },
     {
       "id": "est-028",
@@ -900,7 +938,12 @@
       "images": [
         "images/objects/est_040.jpg"
       ],
-      "lifespan": "1884–1953"
+      "lifespan": "1884–1953",
+      "related_ids": [
+        "est-041",
+        "est-042",
+        "est-044"
+      ]
     },
     {
       "id": "est-041",
@@ -924,7 +967,12 @@
       "images": [
         "images/objects/est_041.jpg"
       ],
-      "lifespan": "1879–1943"
+      "lifespan": "1879–1943",
+      "related_ids": [
+        "est-040",
+        "est-042",
+        "est-044"
+      ]
     },
     {
       "id": "est-042",
@@ -948,7 +996,12 @@
       "images": [
         "images/objects/est_042.jpg"
       ],
-      "lifespan": "1880–1942"
+      "lifespan": "1880–1942",
+      "related_ids": [
+        "est-040",
+        "est-041",
+        "est-044"
+      ]
     },
     {
       "id": "est-044",
@@ -972,7 +1025,12 @@
       "images": [
         "images/objects/est_044.jpg"
       ],
-      "lifespan": "1882–1942"
+      "lifespan": "1882–1942",
+      "related_ids": [
+        "est-040",
+        "est-041",
+        "est-042"
+      ]
     },
     {
       "id": "est-045",
@@ -996,6 +1054,9 @@
       ],
       "images": [
         "images/objects/est_045.jpg"
+      ],
+      "related_ids": [
+        "est-046"
       ]
     },
     {
@@ -1019,6 +1080,9 @@
       ],
       "images": [
         "images/objects/est_046.jpg"
+      ],
+      "related_ids": [
+        "est-045"
       ]
     },
     {
