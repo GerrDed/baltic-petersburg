@@ -460,7 +460,7 @@ function showDetails(item) {
         }).join('')}</div>` : ''}
       <h3>Источники и литература</h3>
       <ul>${sources || '<li>Источники пока не добавлены.</li>'}</ul>
-      <p class="hint">Координаты: ${item.coordinates[0].toFixed(5)}, ${item.coordinates[1].toFixed(5)}</p>
+      ${Array.isArray(item.coordinates) && item.coordinates.length >= 2 ? `<p class="hint">Координаты: ${item.coordinates[0].toFixed(5)}, ${item.coordinates[1].toFixed(5)}</p>` : '<p class="hint">Местоположение пока не указано.</p>'}
     </article>`;
   detail.classList.add('open');
   detail.setAttribute('aria-hidden', 'false');
@@ -510,11 +510,13 @@ function showDetails(item) {
       const related = allObjects.find(object => object.id === button.dataset.relatedObject);
       if (!related) return;
       selectedFeatureId = related.id;
-      map.getView().animate({
-        center: fromLonLat([related.coordinates[1], related.coordinates[0]]),
-        zoom: Math.max(map.getView().getZoom(), 15),
-        duration: 350
-      });
+      if (Array.isArray(related.coordinates) && related.coordinates.length >= 2) {
+        map.getView().animate({
+          center: fromLonLat([related.coordinates[1], related.coordinates[0]]),
+          zoom: Math.max(map.getView().getZoom(), 15),
+          duration: 350
+        });
+      }
       showDetails(related);
       document.querySelectorAll('.object-item').forEach(row => row.classList.toggle('active', row.dataset.id === related.id));
     });
@@ -528,7 +530,9 @@ function closeDetail() {
 
 function selectObject(item, feature) {
   selectedFeatureId = item.id;
-  map.getView().animate({ center: feature.getGeometry().getCoordinates(), zoom: Math.max(map.getView().getZoom(), 15), duration: 350 });
+  if (feature) {
+    map.getView().animate({ center: feature.getGeometry().getCoordinates(), zoom: Math.max(map.getView().getZoom(), 15), duration: 350 });
+  }
   showDetails(item);
   document.querySelectorAll('.object-item').forEach(button => {
     button.classList.toggle('active', button.dataset.id === item.id);
@@ -551,9 +555,15 @@ function render() {
   markerSource.clear();
   objectList.innerHTML = '';
   visible.forEach(item => {
-    const feature = new Feature({ geometry: new Point(fromLonLat([item.coordinates[1], item.coordinates[0]])) });
-    feature.setProperties({ id: item.id, category: item.category, type: item.type, name: item.name, images: item.images || [] });
-    markerSource.addFeature(feature);
+    const hasCoordinates = Array.isArray(item.coordinates) && item.coordinates.length >= 2 &&
+      Number.isFinite(item.coordinates[0]) && Number.isFinite(item.coordinates[1]);
+    const feature = hasCoordinates
+      ? new Feature({ geometry: new Point(fromLonLat([item.coordinates[1], item.coordinates[0]])) })
+      : null;
+    if (feature) {
+      feature.setProperties({ id: item.id, category: item.category, type: item.type, name: item.name, images: item.images || [] });
+      markerSource.addFeature(feature);
+    }
     const button = document.createElement('button');
     button.className = 'object-item' + (selectedFeatureId === item.id ? ' active' : '');
     button.dataset.id = item.id;
