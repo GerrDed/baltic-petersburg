@@ -435,11 +435,11 @@ function renderProjectSources() {
 
   const entries = allObjects.flatMap(item => Array.isArray(item.sources) ? item.sources : []).filter(Boolean);
   const base = [
-    'Pullat, Raimo. Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani. Tallinn: Eesti Raamat, 1981.',
+    'Pullat, Raimo. Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani. Tallinn: Eesti Raamat, 1981. 64 lk. https://www.digar.ee/arhiiv/en/books/185435',
     'Pullat, Raimo. Lootuste linn Peterburi ja eesti haritlaskonna kujunemine kuni 1917. Tallinn: Estopol, 2004.',
     'Мусаев В. И. Эстонская диаспора на Северо-Западе России во второй половине XIX — первой половине XX в. СПб.: Нестор, 2009.',
     'Юхнёва Н. В. Этнический состав и этносоциальная структура населения Петербурга: вторая половина XIX — начало XX века. Л.: Наука, 1984.',
-    'Duke, Steven T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative // Nordost-Archiv. 2000. Bd. IX, H. 1. S. 210–226. https://www.ikgn.de/_media/abhandlung_duke_steven_t_noa_band_9_2000-1_schools.pdf'
+    'Duke, Steven T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative // Nordost-Archiv. N.F. Bd. 9. 2000. H. 1. S. 210–226. https://www.ikgn.de/_media/abhandlung_duke_steven_t_noa_band_9_2000-1_schools.pdf'
   ];
 
   const normalize = entry => {
@@ -453,7 +453,7 @@ function renderProjectSources() {
     if (value.startsWith('Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees')) {
       return 'Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees aastail 1901–1918 // Eesti Sõjaajaloo Aastaraamat. 2011. Nr. 1. Lk. 308–344. https://publications.tlu.ee/index.php/eymh/article/download/454/338';
     }
-    if (value.startsWith('Samoilov V. Peterburi Eesti seltside teatritegevus')) {
+    if (value.startsWith('Pullat, Raimo. Peterburi eestlased:')) { return 'Pullat, Raimo. Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani. Tallinn: Eesti Raamat, 1981. 64 lk. https://www.digar.ee/arhiiv/en/books/185435'; }\n    if (value.startsWith('Duke, Steven T. Finnish and Estonian Schools')) { return 'Duke, Steven T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative // Nordost-Archiv. N.F. Bd. 9. 2000. H. 1. S. 210–226. https://www.ikgn.de/_media/abhandlung_duke_steven_t_noa_band_9_2000-1_schools.pdf'; }\n    if (value.startsWith('Neumann, Wilhelm (Hrsg.). Lexikon baltischer Künstler')) { return 'Neumann, Wilhelm (Hrsg.). Lexikon baltischer Künstler. Riga: Jonck & Poliewsky, 1908. https://www.gutenberg.org/files/50628/50628-h/50628-h.htm'; }\n    if (value.startsWith('Старовойтова Г. В. Этническая группа')) { return 'Старовойтова Г. В. Этническая группа в современном советском городе: социологические очерки / отв. ред. К. В. Чистов; АН СССР, Институт этнографии им. Н. Н. Миклухо-Маклая. Л.: Наука, Ленинградское отделение, 1987. 174 с. https://imwerden.de/pdf/starovoytova_etnicheskaya_gruppa_v_sovremennom_gorode_1987__ocr.pdf#page=45'; }\n    if (value.startsWith('Eesti teatri biograafiline leksikon / koostajad')) { return 'Eesti teatri biograafiline leksikon / koostajad Kalju Haan, Heino Aassalu, Vilma Paalma. Tallinn: Eesti Entsüklopeediakirjastus, 2000. 848 lk. https://www.digar.ee/arhiiv/en/nlib-digar%3A979848'; }\n    if (value.startsWith('Samoilov V. Peterburi Eesti seltside teatritegevus')) {
       return 'Samoilov, V. Peterburi Eesti seltside teatritegevus 1873–1917. Tallinn: Eesti Raamat, 1991.';
     }
     if (value.startsWith('Peterburi Teataja. 30 апреля 1909. Реклама')) {
