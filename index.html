@@ -27,6 +27,10 @@ body { margin:0; color:var(--ink); background:var(--paper); font-family:var(--sa
 .about-close { border:0; background:#edf2f3; color:#263943; padding:7px 10px; border-radius:4px; cursor:pointer; }
 .about-panel p,.about-panel li { font-size:14px; line-height:1.65; }
 .about-panel h3 { margin:22px 0 7px; font-family:var(--sans); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--accent); }
+    .source-group h4 { margin:18px 0 6px; font:600 14px/1.35 var(--serif); color:#263943; }
+    .source-group ol { margin:0 0 10px; padding-left:24px; }
+    .source-group li { padding:0 0 7px 3px; }
+    .source-group a { color:#315b6a; text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
 .country-future { color:#9aa3a8; }
 .status { border:1px solid #718791; color:#d9e3e7; padding:6px 9px; border-radius:4px; font-size:10px; letter-spacing:.08em; }
 .layout { display:grid; grid-template-columns:245px minmax(0,1fr); height:calc(100vh - 94px); min-height:570px; position:relative; }
@@ -162,11 +166,11 @@ footer { color:#929da3; font-size:10px; padding-top:8px; border-top:1px solid va
       <div class="about-head"><h2 id="sourcesTitle">Источники</h2><button class="about-close" data-dialog-close type="button" aria-label="Закрыть">✕</button></div>
       <p>Атлас строится на сочетании архивных документов, опубликованных источников, научных исследований и справочных материалов. Для каждого объекта в карточке приводятся использованные источники и литература; по мере развития проекта библиографические записи будут уточняться и дополняться ссылками на цифровые копии.</p>
       <h3>Эстония</h3>
-      <p>Общий перечень источников и литературы, указанных в карточках эстонского раздела. Повторяющиеся библиографические записи объединены.</p>
+      <p>Сводный библиографический список источников и литературы, на которые ссылаются карточки эстонского раздела. Повторяющиеся записи сведены к единому описанию; материалы сгруппированы по типу и расположены в алфавитном порядке внутри разделов. Для сетевых ресурсов приведены ссылки и дата обращения.</p>
       <ul id="projectSourcesList"><li>Список загружается вместе с данными атласа…</li></ul>
       <h3>Принципы отбора</h3>
       <p>Мы отдаём предпочтение академическим публикациям, архивным материалам и источникам, позволяющим проверить конкретные сведения: даты, адреса, состав участников и историю учреждений. Популярные публикации и справочные сайты используются как ориентиры и требуют дополнительной проверки.</p>
-      <p class="hint">Список предварительный. Библиография будет расширяться вместе с наполнением атласа; наличие записи в списке не означает, что каждый источник использован для каждой карточки.</p>
+      <p class="hint">Библиография объединяет ресурсы, указанные в карточках, и базовые исследования по истории эстонской общины Петербурга. Несколько кратких или неполных отсылок, которые пока невозможно идентифицировать как самостоятельные издания, не включены в сводный список до уточнения выходных данных; они сохраняются в соответствующих карточках как рабочие пометы.</p>
     </div>
   </section>
 
@@ -434,39 +438,94 @@ function escapeHtml(value) {
 function renderProjectSources() {
   const list = document.getElementById('projectSourcesList');
   if (!list) return;
+
   const entries = allObjects.flatMap(item => Array.isArray(item.sources) ? item.sources : []).filter(Boolean);
   const base = [
     'Pullat, Raimo. Peterburi eestlased: ajaloolis-demograafiline käsitlus XVIII sajandi algusest kuni 1917. aastani. Tallinn: Eesti Raamat, 1981.',
     'Pullat, Raimo. Lootuste linn Peterburi ja eesti haritlaskonna kujunemine kuni 1917. Tallinn: Estopol, 2004.',
     'Мусаев В. И. Эстонская диаспора на Северо-Западе России во второй половине XIX — первой половине XX в. СПб.: Нестор, 2009.',
-    'Юхнёва Н. В. Этнический состав и этносоциальная структура населения Петербурга, вторая половина XIX — начало XX в.: статистический анализ. Л.: Наука, 1984.',
-    'Duke, S. T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative. Nordic Journal of Educational History. 2000.'
+    'Юхнёва Н. В. Этнический состав и этносоциальная структура населения Петербурга: вторая половина XIX — начало XX века. Л.: Наука, 1984.',
+    'Duke, Steven T. Finnish and Estonian Schools in St. Petersburg Province, 1885–1914: The Successes of Local Initiative // Nordost-Archiv. 2000. Bd. IX, H. 1. S. 210–226. https://www.ikgn.de/_media/abhandlung_duke_steven_t_noa_band_9_2000-1_schools.pdf'
   ];
-  const normalize = entry => {
-    if (entry.startsWith('Ходанович В. И. «Пальма». Клуб ремесленников')) {
-      return 'Немцы в Санкт-Петербурге: биографический аспект. XVIII–XX вв. Вып. 11. СПб.: Kunstkamera, 2018.';
-    }
-    if (entry.startsWith('ИЗВЕСТНЫЕ ПЕТЕРБУРЖЦЫ. Биографический сборник.')) {
-      return 'Известные петербуржцы: биографический сборник. https://institutspb.ru/pdf/heritage/НАСЛЕДНИКИ_24.pdf';
-    }
-    if (entry.startsWith('Мелдре А., Реймо Т. Издательская деятельность эстонцев')) {
-      return 'Труды Санкт-Петербургского государственного института культуры. 2016. Т. 213. https://spbgik.ru/upload/iblock/57d/gyrdoqqzwtt776alp8nu02rth0ffcj1i/213.pdf';
-    }
-    if (entry.startsWith('Tammela, Mari-Leen. Kindralstaabi kindralmajor Andres Larka')) {
-      return 'Eesti Sõjaajaloo Aastaraamat. 2022. Nr. 12.';
-    }
-    if (entry.startsWith('Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees')) {
-      return 'Eesti Sõjaajaloo Aastaraamat. 2020.';
-    }
-    if (entry.startsWith('Тамби С. А. Эстонцы на Васильевском острове')) {
-      return 'Тамби С. А. Эстонцы на Васильевском острове Санкт-Петербурга // Финно-угорский мир. 2019. № 1. С. 61–72. https://doi.org/10.15507/2076-2577.011.2019.01.061-072';
-    }
-    return entry;
-  };
-  const all = [...new Set([...base, ...entries].map(normalize))].sort((a, b) => a.localeCompare(b, 'ru'));
-  list.innerHTML = all.map(entry => '<li>' + escapeHtml(entry) + '</li>').join('');
-}
 
+  const normalize = entry => {
+    const value = String(entry).trim().replace(/\s+/g, ' ');
+    if (value.startsWith('Тамби С. А. Эстонцы на Васильевском острове')) {
+      return 'Тамби С. А. Эстонцы на Васильевском острове Санкт-Петербурга // Финно-угорский мир. 2019. № 1. С. 61–72. DOI: 10.15507/2076-2577.011.2019.01.061-072. https://doi.org/10.15507/2076-2577.011.2019.01.061-072';
+    }
+    if (value.startsWith('Мелдре А., Реймо Т. Издательская деятельность эстонцев')) {
+      return 'Мелдре А., Реймо Т. Издательская деятельность эстонцев в Санкт-Петербурге до Второй мировой войны // Труды Санкт-Петербургского государственного института культуры. 2016. Т. 213. С. 124–133. https://spbgik.ru/upload/iblock/57d/gyrdoqqzwtt776alp8nu02rth0ffcj1i/213.pdf#page=124';
+    }
+    if (value.startsWith('Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees')) {
+      return 'Rosenthal, Reigo. Johan Laidoneri teenistusest Vene armees aastail 1901–1918 // Eesti Sõjaajaloo Aastaraamat. 2020. https://publications.tlu.ee/index.php/eymh/article/download/454/338';
+    }
+    if (value.startsWith('Samoilov V. Peterburi Eesti seltside teatritegevus')) {
+      return 'Samoilov, V. Peterburi Eesti seltside teatritegevus 1873–1917. Tallinn: Eesti Raamat, 1991. С. 19–21.';
+    }
+    if (value.startsWith('Peterburi Teataja. 30 апреля 1909. Реклама')) {
+      return 'Peterburi Teataja. Объявление книжного магазина „Ühiselu”. 30 апреля 1909. https://dea.digar.ee/?a=is&oid=pealinnateated19101020&type=staticpdf#page=4';
+    }
+    if (value.startsWith('Ходанович В. И. «Пальма». Клуб ремесленников')) {
+      return 'Ходанович В. И. «Пальма». Клуб ремесленников в Петербурге // Немцы в Санкт-Петербурге: биографический аспект. XVIII–XX вв. Вып. 11. СПб.: Kunstkamera, 2018. С. 161–163.';
+    }
+    if (value.startsWith('ИЗВЕСТНЫЕ ПЕТЕРБУРЖЦЫ. Биографический сборник')) {
+      return 'Известные петербуржцы: биографический сборник. С. 112–113. https://institutspb.ru/pdf/heritage/НАСЛЕДНИКИ_24.pdf#page=113';
+    }
+    if (value.startsWith('Лютеранская церковь Святого Николая в Лигово // Энциклопедия Санкт-Петербурга')) {
+      return 'Энциклопедия Санкт-Петербурга. Лютеранская церковь св. Николая в Лигово. https://encspb.ru/object/2805736312?dv=2853952566&lc=ru';
+    }
+    if (value.startsWith('Топонимическая справка об улице Зои Космодемьянской')) {
+      return 'Улица Зои Космодемьянской (Санкт-Петербург): историческая справка о переименовании Ушаковской улицы. https://ru.wikipedia.org/wiki/Улица_Зои_Космодемьянской_(Санкт-Петербург)';
+    }
+    return value;
+  };
+
+  const excluded = [
+    '«По петербургским адресам»',
+    'Биографические материалы о Йохане Кёлере',
+    'Исследование о творчестве Амандуса Адамсона',
+    'Русский биографический словарь. Биографическая статья о Шифнере.',
+    'Эстонский словарь биографий / Eesti biograafiline andmebaas ISIK. Биографическая статья о Ferdinand Johann Wiedemann.',
+    'Estonian Writers’ Online Dictionary. Biographical entry: Friedrich Nikolai Russow.',
+    'Kunila Art Collection. Biographical materials on Amandus Adamson.'
+  ];
+
+  const all = [...new Set([...base, ...entries].map(normalize))]
+    .filter(entry => !excluded.some(prefix => entry.startsWith(prefix)))
+    .sort((a, b) => a.localeCompare(b, 'ru', { sensitivity: 'base' }));
+
+  const groups = [
+    { title: 'Опубликованные источники и периодика', test: entry =>
+      /(Peterburi Teataja|Pealinna Teataja|Eesti Spordileht|Vaba Eestlane|Postimees|Eesti Kirik|мемуар|воспоминан|записки|отч[её]т|каталог книжного магазина|Maapäev 100|Eesti rahva lugu)/i.test(entry) },
+    { title: 'Исследования и научная литература', test: entry =>
+      /(\/\/|Tallinn:|СПб\.:|Л\.:|Helsinki:|Turku:|Tartu:|Eesti Sõjaajaloo Aastaraamat|Nordost-Archiv|Quaestio Rossica|Финно-угорский мир|Труды Санкт-Петербургского государственного института культуры|Молодой уч[её]ный|Известия МГТУ|Этническая группа|Этническая диаспора)/i.test(entry) },
+    { title: 'Архивные, справочные и электронные ресурсы', test: () => true }
+  ];
+
+  const renderEntry = entry => {
+    const match = entry.match(/https?:\/\/\S+/);
+    if (!match) return escapeHtml(entry);
+    let url = match[0];
+    let trailing = '';
+    while (/[.,;)]$/.test(url)) {
+      trailing = url.slice(-1) + trailing;
+      url = url.slice(0, -1);
+    }
+    const before = entry.slice(0, match.index).trim();
+    const after = entry.slice(match.index + match[0].length).trim();
+    return escapeHtml(before) + (before ? ' ' : '') + 'URL: <a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(url) + '</a>' + escapeHtml(trailing) + (after ? ' ' + escapeHtml(after) : '') + ' (дата обращения: 10.12.2026).';
+  };
+
+  const remaining = [...all];
+  const html = [];
+  for (const group of groups) {
+    const selected = remaining.filter(group.test);
+    if (!selected.length) continue;
+    selected.forEach(entry => remaining.splice(remaining.indexOf(entry), 1));
+    html.push('<section class="source-group"><h4>' + escapeHtml(group.title) + '</h4><ol>' + selected.map(entry => '<li>' + renderEntry(entry) + '</li>').join('') + '</ol></section>');
+  }
+  list.innerHTML = html.join('');
+}
 function showDetails(item) {
   const sources = (item.sources || []).map(s => `<li>${escapeHtml(s)}</li>`).join('');
   const imageList = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
