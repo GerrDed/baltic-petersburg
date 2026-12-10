@@ -625,7 +625,7 @@ map.on('singleclick', event => {
 // Единый источник данных — локальный JSON-файл
 async function start() {
   try {
-    const response = await fetch('./data/objects.json');
+    const response = await fetch('./data/objects.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
     allObjects = data.objects || [];
